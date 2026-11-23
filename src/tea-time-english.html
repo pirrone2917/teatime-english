@@ -395,7 +395,9 @@ SK.push(
  {id:'buy',lvl:2,name:'Au magasin : Can I help you?',ic:'',c:'#9B0056',sheet:"<p><b>Le vendeur</b> (sales assistant) : Can I help you? · Do you need any help? · Yes, they're over there. · They're on the second floor. · Anything else? / Would you like anything else? · Would you like a bag? · That's £17.50, please. · Your PIN number, please. · Here's your change and your receipt.</p><p><b>Le client</b> (customer) : Have you got any guide books? · Do you sell suitcases? · Can I have four stamps, please? · I'll have this one, please. · How much is this map? · How much are these lamps? · No, that's all, thanks. · Here you are. · Thanks for your help.</p><p><b>How much is</b> + une chose · <b>How much are</b> + plusieurs choses.</p><p><b>one</b> remplace un nom au singulier : Would you like a bag? — No, thanks. I've got <b>one</b>. <b>ones</b> remplace un pluriel : The big <b>ones</b> are £25.</p><p><b>I'll have</b> (= I will have) = je vais prendre : on décide sur le moment.</p><p><span class='wn'>!</span> <b>a receipt</b> (le p est muet) = le ticket de caisse. <b>a ticket</b> = un billet (train, cinéma).</p><p>Les prix : £17.50 = <i>seventeen pounds fifty</i> · 50p = <i>fifty p</i> (ou fifty pence).</p>"},
  {id:'clo',lvl:2,name:'Vêtements (Clothes)',ic:'',c:'#B36305',sheet:''},
  {id:'col',lvl:2,name:'Couleurs & accessoires',ic:'',c:'#6950A1',sheet:''},
- {id:'pc',lvl:2,name:'Présent continu',ic:'',c:'#0098D4',sheet:"<p><b>be + verbe en -ing</b> : I <b>am</b> working · he <b>isn't</b> working · <b>Are</b> you working? — Yes, I <b>am</b>. / No, I'm not.</p><p>Orthographe : chute du -e (make → making), doublement (run → running) : voir la station « Orthographe en -ing ».</p><p><b>Emplois</b> : 1) une action <b>en cours</b>, pas terminée (= être en train de) : The children are playing in the park. 2) une <b>description</b> de ce qu'on voit maintenant : She is wearing a blue dress.</p><p>Une <b>habitude</b> → présent simple : She always <b>wears</b> a hat in summer.</p><p><span class='wn'>!</span> <b>Pas de -ing</b> avec les verbes d'état : pensée (think = croire, believe, understand, know, remember, forget, mean, suppose, realise, recognise, imagine) · sentiments (like, love, hate, prefer, want, wish) · perception (see, hear, smell, taste) · et have (= posséder), own, belong to, need, cost, contain, seem…</p><p>Certains verbes changent de sens : I think you're right (croire) ↔ I'm thinking (réfléchir) · I have a car (posséder) ↔ I'm having lunch (manger) · He's stupid (de nature) ↔ He's being stupid (en ce moment).</p><p><b>see, hear</b> = involontaire (pas de -ing) ↔ <b>look, watch, listen</b> = volontaire (-ing possible). <b>feel, hurt</b> : les deux formes (I feel ill / I'm feeling ill).</p>"}
+ {id:'pc',lvl:2,name:'Présent continu',ic:'',c:'#0098D4',sheet:"<p><b>be + verbe en -ing</b> : I <b>am</b> working · he <b>isn't</b> working · <b>Are</b> you working? — Yes, I <b>am</b>. / No, I'm not.</p><p>Orthographe : chute du -e (make → making), doublement (run → running) : voir la station « Orthographe en -ing ».</p><p><b>Emplois</b> : 1) une action <b>en cours</b>, pas terminée (= être en train de) : The children are playing in the park. 2) une <b>description</b> de ce qu'on voit maintenant : She is wearing a blue dress.</p><p>Une <b>habitude</b> → présent simple : She always <b>wears</b> a hat in summer.</p><p><span class='wn'>!</span> <b>Pas de -ing</b> avec les verbes d'état : pensée (think = croire, believe, understand, know, remember, forget, mean, suppose, realise, recognise, imagine) · sentiments (like, love, hate, prefer, want, wish) · perception (see, hear, smell, taste) · et have (= posséder), own, belong to, need, cost, contain, seem…</p><p>Certains verbes changent de sens : I think you're right (croire) ↔ I'm thinking (réfléchir) · I have a car (posséder) ↔ I'm having lunch (manger) · He's stupid (de nature) ↔ He's being stupid (en ce moment).</p><p><b>see, hear</b> = involontaire (pas de -ing) ↔ <b>look, watch, listen</b> = volontaire (-ing possible). <b>feel, hurt</b> : les deux formes (I feel ill / I'm feeling ill).</p>"},
+ {id:'try',lvl:2,name:'Essayer & payer (Going shopping)',ic:'',c:'#EE7C0E',sheet:''},
+ {id:'thx',lvl:2,name:'Lecture : Thanksgiving',ic:'',c:'#8C4A12',sheet:''}
 );
 const SKM={};SK.forEach(s=>SKM[s.id]=s);
 
@@ -898,7 +900,7 @@ function VOC(sk,groups,words,o){
   words.forEach(w=>{
     const forms=w.en.split(' / ').concat(w.also||[]);
     const acc=[],A=v=>{if(!acc.includes(v))acc.push(v)};
-    forms.forEach(f=>{const b=strip(f),art=/^(a|an) /.test(f);A(f);A(b);A('the '+b);if(!art&&(/s$/.test(b)||w.unc))A('some '+b);if(w.pair&&!art)A('a pair of '+b)});
+    forms.forEach(f=>{if(/^to /.test(f)){A(f);A(f.slice(3));return}const b=strip(f),art=/^(a|an) /.test(f);A(f);A(b);A('the '+b);if(!art&&(/s$/.test(b)||w.unc))A('some '+b);if(w.pair&&!art)A('a pair of '+b)});
     (w.acc||[]).forEach(A);
     const tip=w.tip?' '+w.tip:'';
     const x={room:w.g,wd:w.en};if(w.sw)x.sw=w.sw;
@@ -1149,6 +1151,128 @@ O('pc',"Traduis : « Je porte un jean et des baskets. »","I'm wearing jeans and
 O('pc',"Traduis : « Qu'est-ce que tu portes ? »","What are you wearing?","Question au présent continu : What + <b>are you</b> + -ing ?",{more:["do","wear"]});
 O('pc',"Traduis : « Les enfants jouent dans le parc (en ce moment). »","The children are playing in the park.","Action en cours → <b>are playing</b>.",{more:["play","is"]});
 O('pc',"Traduis : « Je comprends ce que tu veux dire. »","I understand what you mean.","<b>understand</b> = verbe de pensée : pas de -ing.",{more:["am","understanding"]});
+
+/* ---------- Niveau 2 : essayer & payer (cours du 23/11, Shopping vocabulary 2) ---------- */
+VOC('try',{shop:"Au magasin",verbs:"Les verbes utiles"},[
+ {g:'shop',en:"a shop",fr:"un magasin",us:"a store"},
+ {g:'shop',en:"a shopping centre",fr:"un centre commercial",us:"a mall"},
+ {g:'shop',en:"a shop assistant / a sales assistant",fr:"un vendeur, une vendeuse",also:["a salesperson"]},
+ {g:'shop',en:"a changing room",fr:"une cabine d'essayage",us:"a fitting room",usOk:1,wr:{"a cabin":"<b>a cabin</b> = une cabane, une cabine de bateau. La cabine d'essayage = <b>a changing room</b>."}},
+ {g:'shop',en:"a size",fr:"une taille, une pointure"},
+ {g:'shop',en:"a price",fr:"un prix"},
+ {g:'shop',en:"a price tag",fr:"une étiquette de prix",pic:'1F3F7'},
+ {g:'shop',en:"a brand",fr:"une marque (Nike, Zara…)",tip:"Faux ami : <b>a mark</b> = une note, une tache.",wr:{"a mark":"Faux ami ! <b>a mark</b> = une note (à l'école), une tache. La marque = <b>a brand</b>.","mark":"Faux ami ! <b>a mark</b> = une note, une tache. La marque = <b>a brand</b>."}},
+ {g:'shop',en:"the sales",fr:"les soldes",tip:"<b>the sales</b> = la période des soldes · <b>on sale</b> = en solde (un article).",wr:{"the sale":"La période des soldes = <b>the sales</b>, avec un -s. (on sale = en solde, pour un article.)","sale":"La période des soldes = <b>the sales</b>, avec un -s."}},
+ {g:'shop',en:"a discount",fr:"une réduction"},
+ {g:'shop',en:"the till",fr:"la caisse",us:"the checkout",usOk:1},
+ {g:'shop',en:"a cashier",fr:"un caissier, une caissière"},
+ {g:'shop',en:"cash",fr:"l'argent liquide",unc:1,pic:'1F4B5',tip:"pay <b>in</b> cash = payer en liquide."},
+ {g:'shop',en:"a card",fr:"une carte (bancaire)",also:["a credit card","a debit card","a bank card"],pic:'1F4B3',tip:"pay <b>by</b> card = payer par carte."},
+ {g:'shop',en:"a receipt",fr:"un ticket de caisse",pic:'1F9FE',tip:"Le p est muet : « ri-SIIT ».",wr:{"a ticket":"Faux ami ! <b>a ticket</b> = un billet (train, cinéma). Le ticket de caisse = <b>a receipt</b>.","ticket":"Faux ami ! <b>a ticket</b> = un billet. Le ticket de caisse = <b>a receipt</b>."}},
+ {g:'shop',en:"a refund",fr:"un remboursement"},
+ {g:'shop',en:"second-hand",fr:"d'occasion",also:["second hand","secondhand"]},
+ {g:'shop',en:"online shopping",fr:"les achats en ligne",unc:1},
+ {g:'verbs',en:"to buy",fr:"acheter"},
+ {g:'verbs',en:"to sell",fr:"vendre",wr:{"to sale":"<b>sale</b> est un nom (la vente, les soldes). Le verbe vendre = <b>to sell</b>.","sale":"<b>sale</b> est un nom. Le verbe vendre = <b>to sell</b>."}},
+ {g:'verbs',en:"to look for",fr:"chercher",also:["to search for"],wr:{"to look after":"<b>look after</b> = s'occuper de. Chercher = <b>look for</b>.","look after":"<b>look after</b> = s'occuper de. Chercher = <b>look for</b>."}},
+ {g:'verbs',en:"to choose",fr:"choisir"},
+ {g:'verbs',en:"to try on",fr:"essayer (un vêtement)",wr:{"to try":"<b>try</b> seul = essayer de faire, tenter. Pour un vêtement : <b>try on</b>.","try":"<b>try</b> seul = tenter. Pour un vêtement : <b>try on</b>.","to essay":"<b>an essay</b> = une rédaction. Essayer un vêtement = <b>try on</b>.","to test":"<b>test</b> = tester, contrôler. Essayer un vêtement = <b>try on</b>."}},
+ {g:'verbs',en:"to wear",fr:"porter (un vêtement, sur soi)",wr:{"to carry":"<b>carry</b> = porter dans les mains, transporter. Un vêtement qu'on a sur soi : <b>wear</b>.","carry":"<b>carry</b> = porter dans les mains, transporter. Un vêtement sur soi : <b>wear</b>."}},
+ {g:'verbs',en:"to put on",fr:"mettre (un vêtement : l'action)"},
+ {g:'verbs',en:"to take off",fr:"enlever (un vêtement)",also:["to remove"]},
+ {g:'verbs',en:"to fit",fr:"aller (la bonne taille)"},
+ {g:'verbs',en:"to suit",fr:"aller bien (le style, la couleur)"},
+ {g:'verbs',en:"to look good on",fr:"aller bien à quelqu'un"},
+ {g:'verbs',en:"to cost",fr:"coûter"},
+ {g:'verbs',en:"to pay",fr:"payer",also:["to pay for"]},
+ {g:'verbs',en:"to take back",fr:"rapporter (au magasin)",also:["to bring back","to return"]},
+ {g:'verbs',en:"to exchange",fr:"échanger",also:["to change"]},
+ {g:'verbs',en:"to get dressed",fr:"s'habiller",also:["to dress"]}
+],{lbl:'thème par thème',sim:[["a shop","a shopping centre"],["to try on","to put on","to wear","to take off"],["to fit","to suit","to look good on"],["to buy","to pay","to cost"],["to take back","to exchange"],["a price","a price tag","a discount"],["cash","a card"]],
+ rules:"<p><span class='wn'>!</span> Ne confonds pas : <b>try on</b> = essayer au magasin · <b>put on</b> = mettre (l'action) · <b>wear</b> = porter (sur soi) · <b>take off</b> = enlever.</p><p><b>It fits</b> = c'est la bonne taille · <b>It suits you</b> = la couleur, le style te va bien (= it looks good on you).</p><p>Avec un pronom, la petite particule passe <b>après</b> : try <b>it</b> on, take <b>it</b> off, take <b>it</b> back (✗ try on it).</p><p><b>the sales</b> = la période des soldes : The sales start in January. · <b>on sale</b> = en solde : This coat is on sale!</p><p>Payer : <b>by card</b> (par carte) · <b>in cash</b> (en liquide).</p><p>Taille : What size are you? — <b>I'm a size 38</b> (✗ I make 38). Trop grand : <b>too big</b> · la taille au-dessus : <b>a bigger size</b>.</p>"});
+M('try',"« wear » veut dire…",["porter (l'avoir sur soi)","mettre (l'action)","essayer au magasin","enlever"],"<b>wear</b> = porter, avoir sur soi. put on = mettre · try on = essayer · take off = enlever.");
+M('try',"« put on » veut dire…",["mettre (l'action de s'habiller)","porter (l'avoir sur soi)","essayer au magasin","rapporter"],"<b>put on</b> = l'action de mettre : He puts on his coat and goes out.");
+M('try',"« try on » veut dire…",["essayer un vêtement","mettre","enlever","choisir"],"<b>try on</b> = essayer un vêtement au magasin : Can I try this on?");
+M('try',"He ___ his coat and goes out.",["puts on","tries on","gets dressed","takes back"],"L'action de mettre le manteau avant de sortir → <b>puts on</b>.");
+M('try',"She takes ___ her jacket. It's hot!",["off","on","back","out"],"<b>take off</b> = enlever (il fait chaud).");
+M('try',"These jeans are the right size. They ___ perfectly.",["fit","suit","wear","look"],"La bonne <b>taille</b> → <b>fit</b>.",{wr:{"suit":"<b>suit</b> = le style, la couleur te va bien. Pour la <b>taille</b>, on dit <b>fit</b>."}});
+M('try',"Red really ___ you!",["suits","fits","wears","looks"],"La <b>couleur</b> te va bien → <b>suits</b>.",{wr:{"fits":"<b>fit</b> = la taille. Pour une couleur ou un style : <b>suit</b>."}});
+M('try',"« It fits » veut dire…",["C'est la bonne taille.","La couleur te va bien.","C'est en solde.","Je le prends."],"<b>fit</b> = la taille, <b>suit</b> = le style ou la couleur.");
+M('try',"« It suits you » veut dire…",["Le style ou la couleur te va bien.","C'est la bonne taille.","C'est trop petit.","Tu peux l'essayer."],"<b>suit</b> = le style, la couleur. On peut dire aussi : It looks good on you.");
+M('try',"This coat is ___! It's 50 % off.",["on sale","on sales","in sale","at sale"],"Un article en solde est <b>on sale</b> (sans -s).");
+M('try',"___ start in January.",["The sales","The sale","On sale","The sold"],"La période des soldes = <b>the sales</b>, avec un -s.");
+M('try',"What size are you? — ___",["I'm a size 38.","I make 38.","I have 38 size.","I'm size of 38."],"En anglais, on <b>est</b> une taille : <b>I'm a size 38</b>. ✗ I make 38 (calque de « je fais du 38 »).",{wr:{"I make 38.":"Calque de « je fais du 38 ». En anglais, on <b>est</b> une taille : <b>I'm a size 38.</b>"}});
+M('try',"« C'est trop grand. » →",["It's too big.","It's very big.","It's too much big.","It's to big."],"<b>too</b> = trop (devant un adjectif). very = très · to = vers, à.");
+M('try',"« Vous l'avez dans une autre couleur ? » →",["Do you have this in another colour?","Do you have this in other colour?","Do you have this of another colour?","Do you have another colour this?"],"<b>in another colour</b> : another = un autre (an + other, en un mot).");
+M('try',"« Non merci, je regarde seulement. » →",["No, thanks. I'm just looking.","No, thanks. I just look.","No, thanks. I'm only watching.","No, thanks. I look only."],"Ça se passe maintenant → présent continu : <b>I'm just looking</b>. (watch = regarder un film, la télé.)");
+M('try',"« Je le prends ! » →",["I'll take it!","I take it!","I go to take it!","I'll take!"],"On décide sur le moment → <b>I'll take it!</b> Et take a besoin de son complément (it).");
+M('try',"« Je peux être remboursé ? » →",["Can I get a refund?","Can I be refund?","Can I get a refunding?","Can I refund me?"],"<b>Can I get a refund?</b> (a refund = un remboursement).");
+M('try',"« une marque » (Nike, Zara…) →",["a brand","a mark","a market","a marker"],"<b>a brand</b>. Faux ami : a mark = une note, une tache · a market = un marché.");
+M('try',"« the till », c'est…",["la caisse","le tiroir","le ticket","le vendeur"],"<b>the till</b> (UK) = la caisse. US : the checkout.");
+M('try',"« Je peux l'essayer ? » →",["Can I try this on?","Can I essay this?","Can I test this on?","Can I wear this on?"],"<b>try on</b> = essayer un vêtement. Le pronom se met au milieu : try <b>this</b> on, try <b>it</b> on.");
+G('try',"Can I pay ___ card?",["by"],"Par carte = <b>by card</b>. En liquide = <b>in cash</b>.",{wr:{"with":"On dit <b>by card</b> (sans article). « with a card » se dit aussi, mais avec un article."}});
+G('try',"I'll pay ___ cash.",["in"],"En liquide = <b>in cash</b>. Par carte = by card.",{wr:{"by":"Par carte = by card, mais en liquide = <b>in cash</b>.","with":"En liquide = <b>in cash</b>."}});
+G('try',"I'm looking ___ a coat. (je cherche)",["for"],"Chercher = <b>look for</b>.",{wr:{"after":"<b>look after</b> = s'occuper de. Chercher = <b>look for</b>."}});
+G('try',"Can I exchange it ___ a smaller size?",["for"],"<b>exchange</b> something <b>for</b> something = échanger contre.");
+G('try',"It doesn't ___. It's too small.",["fit"],"Problème de <b>taille</b> → <b>fit</b>.",{wr:{"suit":"<b>suit</b> = le style, la couleur. Pour la taille : <b>fit</b>."}});
+G('try',"This dress looks good ___ you.",["on"],"<b>look good on</b> someone = aller bien à quelqu'un.");
+G('try',"She takes the shirt ___: it's too big. (rapporter)",["back"],"<b>take back</b> = rapporter au magasin.");
+G('try',"Do you have a ___ size? (au-dessus)",["bigger","larger"],"Au-dessus = plus grand → <b>a bigger size</b> (big → bigger, double g).",{wr:{"more big":"big est court : on ajoute -er → <b>bigger</b> (pas « more big »).","biger":"big → <b>bigger</b> : on double le g."}});
+O('try',"Traduis : « Où sont les cabines d'essayage ? »","Where are the changing rooms?","<b>changing rooms</b> au pluriel → <b>are</b>.",{more:["is","cabins"]});
+O('try',"Traduis : « Je peux payer par carte ? »","Can I pay by card?","Par carte = <b>by card</b>.",{more:["with","in"]});
+O('try',"Traduis : « Vous avez la taille en dessous ? »","Do you have a smaller size?","En dessous = plus petit → <b>smaller</b>.",{more:["more","small"]});
+O('try',"Traduis : « Le rouge te va vraiment bien ! »","Red really suits you!","Couleur, style → <b>suit</b>. Les couleurs n'ont pas d'article : Red suits you.",{more:["the","fits"]});
+D('try',"refund","<b>refund</b> = un remboursement.",{hint:"Un remboursement."});
+D('try',"discount","<b>discount</b> = une réduction.",{hint:"Une réduction."});
+D('try',"cashier","<b>cashier</b> = cash + ier.",{hint:"Un caissier."});
+
+/* ---------- Niveau 2 : lecture « Thanksgiving » (cours du 23/11) ---------- */
+VOC('thx',{words:"Les mots du texte",food:"La fête"},[
+ {g:'words',en:"a pilgrim",fr:"un pèlerin",tip:"Les Pilgrims : les colons venus d'Europe sur le Mayflower."},
+ {g:'words',en:"a harvest",fr:"une récolte"},
+ {g:'words',en:"a feast",fr:"un festin"},
+ {g:'words',en:"a pardon",fr:"une grâce (on épargne quelqu'un)"},
+ {g:'words',en:"gratitude",fr:"la gratitude, la reconnaissance",unc:1,also:["thankfulness"]},
+ {g:'words',en:"a ship",fr:"un navire, un bateau",also:["a boat"]},
+ {g:'words',en:"several",fr:"plusieurs"},
+ {g:'words',en:"mostly",fr:"surtout, principalement",also:["mainly"]},
+ {g:'words',en:"to claim",fr:"affirmer, revendiquer"},
+ {g:'words',en:"to survive",fr:"survivre"},
+ {g:'words',en:"thankful",fr:"reconnaissant(e)",also:["grateful"]},
+ {g:'food',en:"a turkey",fr:"une dinde",pic:'1F983',tip:"<b>Turkey</b> avec une majuscule = la Turquie !"},
+ {g:'food',en:"a pie",fr:"une tarte",pic:'1F967',tip:"pumpkin pie = tarte au potiron · apple pie = tarte aux pommes."},
+ {g:'food',en:"a pumpkin",fr:"un potiron, une citrouille"},
+ {g:'food',en:"a parade",fr:"un défilé"},
+ {g:'food',en:"to celebrate",fr:"fêter, célébrer"}
+],{lbl:'thème par thème',sim:[["a feast","a harvest"],["thankful","gratitude"],["a pie","a pumpkin"]],
+ rules:"<p><b>Thanksgiving</b> (thanks + giving : « dire merci ») : une fête en famille aux <b>États-Unis</b> (le 4e jeudi de novembre) et au <b>Canada</b> (le 2e lundi d'octobre). Aujourd'hui, elle est surtout une affaire de famille, de repas et de gratitude.</p><p>L'histoire la plus connue : les <b>pilgrims</b>, partis d'Europe sur le <b>Mayflower</b>. Après une bonne <b>harvest</b>, ils ont préparé un grand <b>feast</b> et ont invité les Amérindiens qui les avaient aidés à survivre.</p><p>Au menu : roast turkey, mashed potatoes, cranberry sauce, pumpkin pie. Le président américain gracie une dinde (<b>pardons</b> a turkey) : elle n'est pas mangée.</p><p>Mots notés en classe : <b>to claim</b> = affirmer · <b>a ship</b> = un navire · <b>several</b> = plusieurs · <b>mostly</b> = surtout.</p>"});
+M('thx',"Thanksgiving is celebrated in…",["the United States and Canada","England and Ireland","France and Belgium","Australia"],"Thanksgiving est fêté aux <b>États-Unis</b> et au <b>Canada</b>.");
+M('thx',"In the United States, Thanksgiving is on…",["the fourth Thursday of November","the second Monday of October","the first Sunday of December","the 25th of December"],"Aux États-Unis : le <b>4e jeudi de novembre</b>. (Au Canada : le 2e lundi d'octobre.)");
+M('thx',"In Canada, Thanksgiving is on…",["the second Monday of October","the fourth Thursday of November","the first Monday of September","the 1st of July"],"Au Canada : le <b>2e lundi d'octobre</b>.");
+M('thx',"Modern-day Thanksgiving celebrations are very religious.",["False","True"],"<b>False</b> : aujourd'hui, c'est surtout la famille, le repas et la gratitude.");
+M('thx',"The American President kills two turkeys every year.",["False","True"],"<b>False</b> : le président <b>gracie</b> une dinde (a pardon) : elle n'est pas mangée.");
+M('thx',"The main part of Thanksgiving is sharing a big meal.",["True","False"],"<b>True</b> : le cœur de la fête, c'est le grand repas en famille.");
+M('thx',"The pilgrims travelled to North America on a ship called…",["the Mayflower","the Titanic","the Victory","the Santa Maria"],"Le navire des pilgrims : <b>the Mayflower</b>.");
+M('thx',"Why did the pilgrims prepare a big feast?",["They had a good harvest.","They arrived in Europe.","It was Christmas.","The President asked them."],"Après une bonne <b>récolte</b> (harvest), ils ont fait la fête.");
+M('thx',"Who did the pilgrims invite?",["Native Americans who helped them","The King of England","Other pilgrims in Europe","The American President"],"Ils ont invité les <b>Amérindiens</b> qui les avaient aidés à survivre.");
+M('thx',"What do families usually eat at Thanksgiving?",["roast turkey and pumpkin pie","fish and chips","pizza and pasta","chicken curry"],"Le menu classique : <b>roast turkey</b>, mashed potatoes, cranberry sauce, <b>pumpkin pie</b>.");
+M('thx',"The famous Macy's Parade is in…",["New York","London","Toronto","Boston"],"La parade de Macy's défile à <b>New York</b>.");
+M('thx',"« a feast », c'est…",["un très grand repas, un festin","une fête de village","une récolte","un jour férié"],"<b>a feast</b> = a large meal, un festin.");
+M('thx',"« a turkey » / « Turkey »…",["une dinde / la Turquie","une dinde / la Grèce","un poulet / la Turquie","un canard / la Turquie"],"Même mot : <b>a turkey</b> = une dinde, <b>Turkey</b> (majuscule) = la Turquie.");
+M('thx',"« They had a good harvest » : had, c'est…",["le passé de have","le présent de have","le futur de have","le verbe « avoir besoin »"],"<b>had</b> = le passé de have (ils <b>ont eu</b>, ils avaient).");
+G('thx',"People show ___ for the good things in their lives. (la gratitude)",["gratitude"],"<b>gratitude</b> : le même mot qu'en français.");
+G('thx',"After a good ___, they celebrated with a big meal. (une récolte)",["harvest"],"<b>a harvest</b> = une récolte.");
+G('thx',"The President chooses one turkey and gives it a ___. (une grâce)",["pardon"],"<b>a pardon</b> = une grâce : la dinde a la vie sauve.");
+G('thx',"Every year, families prepare a big ___ for Thanksgiving. (un festin)",["feast"],"<b>a feast</b> = un festin.");
+G('thx',"___ celebrations are claimed as the first Thanksgiving. (plusieurs)",["several"],"<b>several</b> = plusieurs.");
+G('thx',"Today, the holiday is ___ about family and food. (surtout)",["mostly","mainly"],"<b>mostly</b> = surtout, principalement.");
+X('thx',"Associe le mot et sa définition",[["a pilgrim","a religious traveller"],["a harvest","when food is collected from fields"],["a feast","a large meal"],["a pardon","a decision that lets someone go free"],["gratitude","being thankful"]],"Les définitions anglaises du texte.");
+O('thx',"Traduis : « Les familles mangent de la dinde rôtie. »","Families eat roast turkey.","Présent simple (une habitude) : families <b>eat</b>, sans -s (pluriel).",{more:["eats","turkeys"]});
+O('thx',"Traduis : « Le président gracie une dinde. »","The President pardons a turkey.","<b>pardon</b> est aussi un verbe : the President <b>pardons</b> (-s : he/she/it).",{more:["pardon","kills"]});
+O('thx',"Traduis : « Je suis reconnaissant pour ma famille. »","I'm thankful for my family.","<b>thankful for</b> = reconnaissant pour.",{more:["of","to"]});
+D('thx',"harvest","<b>harvest</b> = une récolte.",{hint:"Une récolte."});
+D('thx',"gratitude","<b>gratitude</b> : comme en français, sans accent.",{hint:"La gratitude."});
+D('thx',"pilgrim","<b>pilgrim</b> = un pèlerin.",{hint:"Un pèlerin."});
 
 
 /* =====================================================================
@@ -1681,6 +1805,47 @@ Object.assign(TEACH,{
   Lc("I think you're right. — Ssh! I'm thinking.","Je crois que tu as raison. — Chut ! Je réfléchis.","Certains verbes changent de sens : <b>think</b> = croire (pas de -ing) ou réfléchir (-ing possible). Pareil pour <b>have</b> : I have a car (posséder) / I'm having lunch (manger)."),
   Qm('pc',"We ___ lunch at the moment.",["are having","have"],"Ici <b>have</b> = manger, une action → <b>are having</b>."),
   Qf('pc',"À toi ! Qu'est-ce que tu portes aujourd'hui ? « I'm wearing … »","^((today|right now|now),? )?i am wearing [\\p{L}0-9' ,-]{3,}$","I'm wearing jeans and a white T-shirt.","<b>I'm wearing</b> + vêtements, la couleur <b>avant</b> le nom.")
+ ],
+ try:[
+  Lc("a shop · a shopping centre · a shop assistant","un magasin · un centre commercial · un vendeur","US : a store · a mall · a sales assistant."),
+  Lc("No, thanks. I'm just looking.","Non merci, je regarde seulement.","La réponse à « Can I help you? ». <b>I'm just looking</b> : présent continu, ça se passe maintenant."),
+  Lc("Can I try this on? — Where are the changing rooms?","Je peux l'essayer ? — Où sont les cabines d'essayage ?","<b>try on</b> = essayer un vêtement. Avec un pronom, il se place au milieu : try <b>it</b> on (✗ try on it)."),
+  Qm('try',"« Je peux l'essayer ? » →",["Can I try this on?","Can I essay this?","Can I test this on?","Can I wear this on?"],"<b>try on</b> = essayer un vêtement."),
+  Lc("What size are you? — I'm a size 38.","Quelle taille faites-vous ? — Je fais du 38.","✗ I make 38. En anglais, on <b>est</b> une taille : <b>I'm a size 38</b>. Une pointure aussi : a size."),
+  Lc("It fits perfectly! — It's too small.","Ça va parfaitement ! — C'est trop petit.","<b>fit</b> = la bonne taille. Trop petit ? Do you have a <b>bigger</b> size?"),
+  Lc("Red really suits you!","Le rouge te va vraiment bien !","<b>suit</b> = la couleur, le style te va bien (≠ <b>fit</b> = la taille). On dit aussi : It looks good on you."),
+  Qm('try',"These jeans are the right size. They ___ perfectly.",["fit","suit","wear","look"],"La <b>taille</b> → <b>fit</b>. (suit = le style, la couleur.)"),
+  Lc("try on · put on · wear · take off","essayer · mettre · porter · enlever","<b>try on</b> au magasin · <b>put on</b> = l'action de mettre · <b>wear</b> = l'avoir sur soi · <b>take off</b> = l'enlever."),
+  Lc("It's on sale! — The sales start in January.","C'est en solde ! — Les soldes commencent en janvier.","<b>on sale</b> = en solde (un article) · <b>the sales</b> = la période des soldes."),
+  Lc("I'll take it! Can I pay by card?","Je le prends ! Je peux payer par carte ?","Payer : <b>by card</b> (par carte) · <b>in cash</b> (en liquide)."),
+  Lc("Can I get a refund?","Je peux être remboursé ?","<b>a refund</b> = un remboursement. Rapporter l'article : <b>take it back</b>."),
+  Qx('try',"Associe",[["to try on","essayer"],["to put on","mettre"],["to wear","porter"],["to take off","enlever"]],"Les quatre verbes à ne pas confondre."),
+  DLG([["Mark (vendeur)","Hello. Can I help you?","Bonjour. Je peux vous aider ?",["Can I help you?","Hi. Can I help you?","Do you need any help?"]],
+   ["Sofia","No, thanks. I'm just looking.","Non merci, je regarde seulement.",["No, thank you. I'm just looking.","No thanks, I'm only looking.","I'm just looking, thanks.","No, thanks. I am just looking."]],
+   ["Mark (vendeur)","OK. Ask me if you need help.","D'accord. Demandez-moi si vous avez besoin d'aide."],
+   ["Sofia","Excuse me. Can I try this jumper on?","Excusez-moi. Je peux essayer ce pull ?",["Can I try this jumper on?","Excuse me. Can I try on this jumper?","Can I try on this jumper?","Excuse me, can I try it on?","Can I try it on?","Excuse me. Can I try this sweater on?"]],
+   ["Mark (vendeur)","Of course. The changing rooms are over there.","Bien sûr. Les cabines d'essayage sont là-bas.",["The changing rooms are over there.","Sure. The changing rooms are over there.","Of course. The changing rooms are there."]],
+   ["Sofia","It's too small. Do you have a bigger size?","C'est trop petit. Vous avez la taille au-dessus ?"],
+   ["Mark (vendeur)","Yes. What size are you?","Oui. Quelle taille faites-vous ?",["What size are you?","Yes, what size are you?","Yes. What's your size?"]],
+   ["Sofia","I'm a size 40.","Je fais du 40.",["I'm size 40.","Size 40.","A size 40.","I'm a forty.","I'm a size forty."]],
+   ["Mark (vendeur)","Here you are. Red really suits you!","Tenez. Le rouge vous va vraiment bien !",["Here you are. Red suits you!","Here you go. Red really suits you!","Here you are. Red really looks good on you!"]],
+   ["Sofia","Thanks! It fits perfectly. I'll take it.","Merci ! Il me va parfaitement. Je le prends.",["Thank you! It fits perfectly. I'll take it.","Thanks, it fits perfectly. I'll take it!","Thanks! It fits perfectly. I'll have it."]],
+   ["Mark (vendeur)","Great. It's on sale: twenty pounds.","Super. Il est en solde : vingt livres."],
+   ["Sofia","Can I pay by card?","Je peux payer par carte ?",["Can I pay by credit card?","Can I pay with my card?","Can I pay with a card?","Can I pay by card, please?"]]]),
+  Qf('try',"À toi ! Au magasin, demande si tu peux essayer ce pull.","^((excuse me|hello|hi|please),? )*(can|could|may) i (try (it|this|that|this jumper|the jumper|that jumper|this sweater|the sweater|this one) on|try on (this|the|that) (jumper|sweater|one))(,? please)?$","Excuse me, can I try this jumper on?","<b>Can I try this on?</b> Avec un pronom (it, this), il se met au milieu : try <b>it</b> on.")
+ ],
+ thx:[
+  Lc("Thanksgiving is a holiday in the United States and Canada.","Thanksgiving est une fête aux États-Unis et au Canada.","Thanks + giving : « dire merci ». Aux États-Unis : le 4e jeudi de novembre. Au Canada : le 2e lundi d'octobre."),
+  Lc("People show gratitude for the good things in their lives.","Les gens expriment leur gratitude pour les bonnes choses de leur vie.","<b>gratitude</b> = la reconnaissance · <b>thankful</b> = reconnaissant."),
+  Lc("The pilgrims travelled to America on a ship.","Les pèlerins ont voyagé jusqu'en Amérique en bateau.","<b>a pilgrim</b> = un pèlerin (a religious traveller) · <b>a ship</b> = un navire : le Mayflower. travel<b>led</b> = passé de travel."),
+  Lc("After a good harvest, they prepared a big feast.","Après une bonne récolte, ils ont préparé un grand festin.","<b>a harvest</b> = une récolte · <b>a feast</b> = un festin (a large meal)."),
+  Qm('thx',"« a feast », c'est…",["un très grand repas, un festin","une fête de village","une récolte","un jour férié"],"<b>a feast</b> = a large meal."),
+  Lc("Families usually eat roast turkey and pumpkin pie.","Les familles mangent en général de la dinde rôtie et de la tarte au potiron.","<b>a turkey</b> = une dinde (et <b>Turkey</b> = la Turquie !) · <b>a pie</b> = une tarte."),
+  Lc("The President pardons one turkey.","Le président gracie une dinde.","<b>a pardon</b> = une grâce : la dinde n'est pas mangée."),
+  Qm('thx',"The American President kills two turkeys every year.",["False","True"],"<b>False</b> : il en <b>gracie</b> une."),
+  Lc("It's mostly about family, food and gratitude.","C'est surtout une affaire de famille, de repas et de gratitude.","<b>mostly</b> = surtout, principalement · <b>several</b> = plusieurs · <b>to claim</b> = affirmer."),
+  Qx('thx',"Associe le mot et sa définition",[["a pilgrim","a religious traveller"],["a harvest","when food is collected"],["a feast","a large meal"],["gratitude","being thankful"]],"Le vocabulaire du texte."),
+  Qf('thx',"À toi ! Pour quoi es-tu reconnaissant ? « I'm thankful for … »","^(i am|i feel) (very |really )?(thankful|grateful) (for|to) [\\p{L}0-9' ,-]{3,}$","I'm thankful for my family and my friends.","<b>I'm thankful for</b> + nom (ou I'm grateful for).")
  ]
 });
 
@@ -1700,7 +1865,7 @@ Object.assign(TEACH,{
 })();
 
 /* Dernière leçon : à mettre à jour à chaque nouveau cours */
-const LAST={id:'2026-11-16',skills:['shop','buy','clo','col','pc'],label:'Shopping · Vêtements & couleurs · Présent continu'};
+const LAST={id:'2026-11-23',skills:['try','thx'],label:'Essayer & payer · Thanksgiving'};
 
 /* =====================================================================
    2. OUTILS
@@ -1741,6 +1906,9 @@ const FREE_BAD=[
   [/\b(dress|shirt|t shirt|top|jumper|sweater|hoodie|jacket|coat|suit|skirt|hat|cap|scarf|bag|handbag|belt|tie|jeans|trousers|shoes|socks|trainers|boots) (red|blue|green|yellow|black|white|grey|gray|pink|purple|brown|orange|beige)\b/,"La couleur se place <b>avant</b> le nom : <b>a red dress</b>, <b>black shoes</b>.",['clo','col','pc']],
   [/^(i|you|we|they|he|she) (?!(bring|sing|ring|sting|swing|cling|fling|spring|wring)\b)\p{L}+ing\b/u,"Il manque <b>be</b> : <b>I'm</b> wearing, she<b>'s</b> reading (be + verbe en -ing).",['pc','clo','col']],
   [/\b(am|is|are) (wear|play|read|watch|work|eat|drink|go|cook|listen|sleep|write|run|swim|make|wait|study|talk|speak|sit|walk|look|do)\b/,"Présent continu : <b>be + verbe en -ing</b> → I'm <b>wearing</b>, she's <b>reading</b>.",['pc']],
+  [/\btry on (it|them)\b/,"Avec un pronom, il se place <b>au milieu</b> : try <b>it</b> on (pas « try on it »).",['try']],
+  [/\b(essay|test)\b/,"Essayer un vêtement = <b>try on</b> : Can I try this on? (an essay = une rédaction.)",['try']],
+  [/\b(thankful|grateful) of\b/,"On dit <b>thankful for</b> (reconnaissant <b>pour</b>).",['thx']],
   [/\b(am|is|are) (knowing|liking|loving|wanting|needing|hating|preferring|understanding|believing|owning|belonging|remembering|meaning)\b/,"Ce verbe exprime un <b>état</b> (pensée, sentiment, possession) : pas de forme en -ing. Dis <b>I know</b>, <b>I like</b>, <b>I need</b>…",['pc']],
 ];
 const FREE_LEAD=/^(hi|hello|hey|well|yes|no|ok|okay|oh|so|nice to meet you( too)?|thank you|thanks)( [\p{L}-]+[,.!]|[,.!]?) /u;
@@ -1917,7 +2085,7 @@ const rank=xp=>RANKS.slice().reverse().find(r=>xp>=r[0])[1];
     if(it.en.split(' ').length<=9)D(it.sid,it.en,"Tu as entendu : <b>"+esc(it.en)+"</b> ("+esc(it.fr)+")",{aud:1,sayw:it.who||'',hint:"En français : "+it.fr});
   });
   /* dialogues joués : faux choix PLAUSIBLES = la bonne réplique avec une faute typique, ou une autre réplique du même dialogue */
-  const MUT=[/* au magasin : calques du français */[/\bCan I help you\?/,"Can I help to you?"],[/\bDo you need any help\?/,"Do you need of help?"],[/\bHave you got any\b/,"Do you have got any"],[/\bHave you got any\b/,"Are you got any"],[/\bDo you sell\b/,"Do you sale"],[/\bDo you sell\b/,"Are you sell"],[/\bCan I have\b/,"Can I to have"],[/\bfor Europe\b/,"for the Europe"],[/\bthey're over there\b/,"their over there"],[/\bYes, we do\b/,"Yes, we are"],[/\bon the second floor\b/,"at the second stage"],[/\bI'll have\b/,"I go to take"],[/\bHow much is it\?/,"How much it is?"],[/\bHow much are\b/,"How much is"],[/\bWould you like anything else\?/,"Do you like anything else?"],[/\bAnything else\?/,"Other thing?"],[/\bthat's all\b/,"it's all"],[/^Here you are\.$/,"Here are you."],[/\breceipt\b/,"ticket"],[/\bThat's (\w+) pounds\b/,"It makes $1 pounds"],[/\bYour PIN number\b/,"Your number PIN"],[/\bThanks for your help\b/,"Thanks to your help"],[/\bThanks a lot\b/,"Thank a lot"],[/\ba small one\b/,"a small"],[/\bones\b/,"one"],[/\bI'm (\d+)\b/,"I have $1 years."],[/\bI'm (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)\b/,"I have $1 years"],[/\bNice to meet you, (\w+)/,"Nice to meet you to, $1"],[/\bYes, I am\b/,"Yes, I'm"],[/\bYes, (he|she|it) is\b/,"Yes, $1's"],[/\bNo, I'm not\b/,"No, I not"],
+  const MUT=[/* au magasin : calques du français */[/\bI'm just looking\b/,"I just look"],[/\bI'm just looking\b/,"I'm just watching"],[/\bCan I try this jumper on\?/,"Can I essay this jumper?"],[/\bCan I try this jumper on\?/,"Can I try on it?"],[/\bchanging rooms\b/,"changing cabins"],[/\bDo you have a bigger size\?/,"Do you have a more big size?"],[/\bWhat size are you\?/,"What size do you make?"],[/\bI'm a size (\d+)\b/,"I make $1"],[/\bI'm a size (\d+)\b/,"I have $1 size"],[/\bsuits you\b/,"fits you"],[/\bIt fits perfectly\b/,"It suits perfectly"],[/\bI'll take it\b/,"I go to take it"],[/\bon sale\b/,"in sale"],[/\bpay by card\b/,"pay in card"],[/\bAsk me if you need help\b/,"Ask me if you need of help"],[/\bCan I help you\?/,"Can I help to you?"],[/\bDo you need any help\?/,"Do you need of help?"],[/\bHave you got any\b/,"Do you have got any"],[/\bHave you got any\b/,"Are you got any"],[/\bDo you sell\b/,"Do you sale"],[/\bDo you sell\b/,"Are you sell"],[/\bCan I have\b/,"Can I to have"],[/\bfor Europe\b/,"for the Europe"],[/\bthey're over there\b/,"their over there"],[/\bYes, we do\b/,"Yes, we are"],[/\bon the second floor\b/,"at the second stage"],[/\bI'll have\b/,"I go to take"],[/\bHow much is it\?/,"How much it is?"],[/\bHow much are\b/,"How much is"],[/\bWould you like anything else\?/,"Do you like anything else?"],[/\bAnything else\?/,"Other thing?"],[/\bthat's all\b/,"it's all"],[/^Here you are\.$/,"Here are you."],[/\breceipt\b/,"ticket"],[/\bThat's (\w+) pounds\b/,"It makes $1 pounds"],[/\bYour PIN number\b/,"Your number PIN"],[/\bThanks for your help\b/,"Thanks to your help"],[/\bThanks a lot\b/,"Thank a lot"],[/\ba small one\b/,"a small"],[/\bones\b/,"one"],[/\bI'm (\d+)\b/,"I have $1 years."],[/\bI'm (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)\b/,"I have $1 years"],[/\bNice to meet you, (\w+)/,"Nice to meet you to, $1"],[/\bYes, I am\b/,"Yes, I'm"],[/\bYes, (he|she|it) is\b/,"Yes, $1's"],[/\bNo, I'm not\b/,"No, I not"],
     [/\bNice to meet you too\b/,"Nice to meet you also"],[/\bMy name is\b/,"My name it's"],[/\bI'm from\b/,"I am of"],[/\bI live in\b/,"I live at"],
     [/\bHow are you\?/,"How you are?"],[/\bWhat's your name\?/,"What is you name?"],[/\bthanks\b/,"thanks you"],[/\b(He|She) (\w+)s\b/,"$1 $2"],
     [/\bI love (\w+ing)\b/,"I love to $1"],[/\bI prefer (\w+ing)\b/,"I prefer to $1"],[/\bThere is\b/,"It is"],[/\bThere are\b/,"They are"],[/\bThere's\b/,"It's"],
@@ -2413,7 +2581,7 @@ function lvlPct(l){
 
 /* ---------- états d'apprentissage : Nouveau → En cours → Fragile → Acquis ---------- */
 const REC=['mcq','match'],PROD=['gap','ord','dict'];
-const BIGV=new Set(['house','shop','clo','col']); /* gros vocabulaires : 3 questions max par séance mélangée */
+const BIGV=new Set(['house','shop','clo','col','try']); /* gros vocabulaires : 3 questions max par séance mélangée */
 const DAYMS=864e5,GOAL=20;
 const PATH=SK.filter(s=>s.lvl===2),L1=SK.filter(s=>s.lvl===1);
 // Acquis = boîte 3 (une boîte par jour au maximum, donc 3 jours différents). Redevient fragile après 30 jours sans révision.
