@@ -57,10 +57,30 @@ for (const c of bank) {
   if (c.notmsg && msg.toLowerCase().includes(c.notmsg.toLowerCase())) fail(`Explication hors sujet (« ${c.notmsg} ») : ${label(q)} → « ${c.a} »`);
 }
 
+/* 2 bis. Le test blanc : questions, rédaction notée, fautes repérées */
+if (A.MOCK) {
+  const ckQ = (q, where) => { n++;
+    if (q.k === 'mcq') { if (!q.opts.includes(q.ok)) fail(`Test blanc ${where} : bonne réponse absente des choix : ${q.q}`); if (new Set(q.opts).size !== q.opts.length) fail(`Test blanc ${where} : choix en double : ${q.q}`); if (!A.mkJudge(q, q.ok)) fail(`Test blanc ${where} : bonne réponse refusée : ${q.q}`); }
+    else { if (!A.mkJudge(q, q.acc[0]) || !A.mkJudge(q, q.acc[0].charAt(0).toUpperCase() + q.acc[0].slice(1) + '.')) fail(`Test blanc ${where} : réponse officielle refusée : ${q.q} → ${q.acc[0]}`); if (A.mkJudge(q, 'zzz qqq')) fail(`Test blanc ${where} : réponse absurde acceptée : ${q.q}`); }
+    if (/undefined|NaN|  /.test(q.q + (q.opts || []).join('|'))) fail(`Test blanc ${where} : texte cassé : ${q.q}`); };
+  A.MOCK.read.forEach(R => { n++; if (R.qs.length < 10) fail(`Lecture ${R.id} : moins de 10 questions`); R.qs.forEach((r, i) => ckQ(A.mkQ(r, 'r' + i), 'lecture ' + R.id)); });
+  A.MOCK.listen.forEach(L => { n++; if (L.qs.length < 8) fail(`Audition ${L.id} : moins de 8 questions`); L.qs.forEach((r, i) => ckQ(A.mkQ(r, 'l' + i), 'audition ' + L.id)); });
+  for (let k = 0; k < 300; k++) { const L = A.mkLang(); n++; if (L.length < 16) fail('Partie Langue : moins de 16 questions'); L.forEach(q => ckQ(q, 'langue')); }
+  A.MOCK.write.forEach(W => { const r = A.mkWrite(W.model, W); n++;
+    if (r.errs.length) fail(`Rédaction ${W.id} : fausse faute dans le modèle : ${r.errs.map(e => strip(e.msg)).join(' | ')} « ${r.errs[0].s} »`);
+    if (r.tot !== 6) fail(`Rédaction ${W.id} : le modèle n'a pas 6/6 (${r.tot}) : ${r.bl.filter(b => !b.ok).map(b => b.l).concat(r.st.filter(b => !b.ok).map(b => b.l)).join(', ')} · ${r.wc} mots`); });
+  const W0 = A.MOCK.write[0];
+  JSON.parse(fs.readFileSync(path.join(__dirname, 'tests', 'writing.json'), 'utf8')).cases.forEach(c => { n++;
+    const e = A.mkErrors(c.text).map(x => strip(x.msg)).join(' | ');
+    if (c.ok && e) fail(`Rédaction juste, faute inventée : « ${c.text} » → ${e}`);
+    if (c.msg && !e.toLowerCase().includes(c.msg.toLowerCase())) fail(`Rédaction : faute non repérée (« ${c.msg} ») : « ${c.text} » → ${e || 'rien'}`); });
+}
+
 /* 3. Les voix : toute phrase lue par l'appli doit être dans la liste du serveur */
 try {
   const L = new Set(JSON.parse(fs.readFileSync(path.join(OUT, 'tts.json'), 'utf8')));
   for (const k in A.TEACH) A.TEACH[k].forEach((c) => { if (c.learn && c.learn.en) { n++; if (!L.has(c.learn.en)) fail(`Phrase sans voix : « ${c.learn.en} »`); } });
+  (A.MOCK ? A.MOCK.listen : []).forEach((x) => x.lines.forEach((l) => { n++; const t = A.voiceOf(l[0]) === 'pandora' ? 'pandora|' + l[1] : l[1]; if (!L.has(t)) fail(`Audition sans voix : « ${l[1]} »`); }));
 } catch (e) { fail('tts.json illisible : ' + e.message); }
 
 console.log(`${n} vérifications, ${fails.length} échec${fails.length > 1 ? 's' : ''}.`);

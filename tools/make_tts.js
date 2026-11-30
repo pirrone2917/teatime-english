@@ -10,7 +10,9 @@ const srv=http.createServer((q,r)=>{let f=path.join(OUT,decodeURIComponent(q.url
     const vp=(q,t)=>t&&q.sayw&&a.voiceOf(q.sayw)==='pandora'?'pandora|'+t:t;const qs=q=>{add(vp(q,q.say));add(vp(q,q.word))};
     for(const s of a.SK){for(const it of (a.TEACH[s.id]||[])){if(it.learn)add(it.learn.en);if(it.dialog){it.dialog.forEach(l=>add(a.voiceOf(l[0])==='pandora'?'pandora|'+l[1]:l[1]))}if(it.q)qs(it.q)}
       for(const q of a.Q)if(q.sk===s.id||q.skill===s.id)qs(q)}
-    for(const q of a.Q)qs(q);add("Hello! Let's have a cup of tea.");add("Hello! I'm Miss Kokkinis. Let's have a cup of tea.");
+    for(const q of a.Q)qs(q);
+    /* test blanc : les enregistrements de la partie Audition */
+    (a.MOCK?a.MOCK.listen:[]).forEach(x=>x.lines.forEach(l=>add(a.voiceOf(l[0])==='pandora'?'pandora|'+l[1]:l[1])));add("Hello! Let's have a cup of tea.");add("Hello! I'm Miss Kokkinis. Let's have a cup of tea.");
     /* voix des leçons au choix : version Pandora de tout ce qui est lu par Draco, ajoutée APRÈS (préparée ensuite) */
     T.filter(t=>!t.startsWith('pandora|')).forEach(t=>add('pandora|'+t));return T});
   fs.writeFileSync(OUT+'/tts.json',JSON.stringify(L));

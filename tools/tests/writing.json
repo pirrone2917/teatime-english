@@ -1,0 +1,141 @@
+{
+ "_doc": "Rédactions de test pour la correction automatique du test blanc. ok:true = texte juste : AUCUNE faute ne doit être signalée. msg = morceau de l'explication qui DOIT apparaître. Ajouter une ligne à chaque fausse correction signalée.",
+ "cases": [
+  {
+   "ok": true,
+   "text": "There are a lot of shops in Liège. There are a few cafés near the station."
+  },
+  {
+   "ok": true,
+   "text": "I live in a flat in Liège. There are two bedrooms and a small kitchen. My wife works in a beauty institute and she likes her job. On Sundays, we usually go to the market. Right now, my son is playing football in the garden."
+  },
+  {
+   "ok": true,
+   "text": "My town is small and quiet. There isn't a cinema, but there is a big park. There aren't any museums. Does your town have a market? How many people live there?"
+  },
+  {
+   "ok": true,
+   "text": "Today I'm wearing black trousers, a white shirt and brown shoes. At the weekend, I usually wear jeans and trainers. My jeans are old but I love them."
+  },
+  {
+   "ok": true,
+   "text": "Hi Anna! I'm in London with my husband. We're staying in a hotel next to the river. Every morning, we have breakfast in a café. Why don't you buy some postcards for me?"
+  },
+  {
+   "ok": true,
+   "text": "I don't need any bread, but I need some milk and some eggs. How much is the cheese? My mum doesn't like fish. Does she want any meat?"
+  },
+  {
+   "ok": true,
+   "text": "My sister and I go to the shopping centre on Saturdays. She always buys a lot of clothes. I prefer bookshops. It's interesting and it's never boring."
+  },
+  {
+   "ok": true,
+   "text": "The bank is opposite the post office. The station is on the corner. There's a supermarket on the second floor of the shopping centre."
+  },
+  {
+   "ok": true,
+   "text": "We sometimes eat at the restaurant. They often visit their grandparents. I always walk to work because the station is near my house."
+  },
+  {
+   "ok": true,
+   "text": "Can she help me? Let my brother go to the park! I want my father to come."
+  },
+  {
+   "text": "There is two bathrooms in my house.",
+   "msg": "There are"
+  },
+  {
+   "text": "There are a big park near my flat.",
+   "msg": "There is"
+  },
+  {
+   "text": "My mother work in a bank.",
+   "msg": "-s"
+  },
+  {
+   "text": "On Saturdays, she go to the market.",
+   "msg": "-s"
+  },
+  {
+   "text": "I goes to the supermarket every day.",
+   "msg": "pas de"
+  },
+  {
+   "text": "Right now I am wear a blue jumper.",
+   "msg": "-ing"
+  },
+  {
+   "text": "I wearing a red coat today.",
+   "msg": "be"
+  },
+  {
+   "text": "I am knowing the answer.",
+   "msg": "état"
+  },
+  {
+   "text": "How many money have you got?",
+   "msg": "How much"
+  },
+  {
+   "text": "How much people live in your town?",
+   "msg": "How many"
+  },
+  {
+   "text": "There aren't some shops in my street.",
+   "msg": "any"
+  },
+  {
+   "text": "I'm wearing a jeans and a T-shirt.",
+   "msg": "pluriel"
+  },
+  {
+   "text": "My jeans is new.",
+   "msg": "pluriel"
+  },
+  {
+   "text": "I have got blacks shoes.",
+   "msg": "-s"
+  },
+  {
+   "text": "I like my dress red.",
+   "msg": "avant"
+  },
+  {
+   "text": "People is very friendly in Liège.",
+   "msg": "people"
+  },
+  {
+   "text": "The cinema is opposite of the bank.",
+   "msg": "of"
+  },
+  {
+   "text": "My flat is in the second floor.",
+   "msg": "on the second floor"
+  },
+  {
+   "text": "i live in a big house.",
+   "msg": "majuscule"
+  },
+  {
+   "text": "I go to the market on saturday.",
+   "msg": "Saturday"
+  },
+  {
+   "text": "I have 33 years.",
+   "msg": "to be"
+  },
+  {
+   "text": "My wife is teacher.",
+   "msg": "a / an"
+  },
+  {
+   "text": "J'habite dans une maison.",
+   "msg": "en anglais"
+  },
+  {
+   "text": "I need a bread for dinner.",
+   "msg": "indénombrable"
+  }
+ ]
+}

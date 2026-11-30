@@ -174,6 +174,12 @@
     {"q":{"skill":"thx","type":"gap","has":"Today, the holiday is ___ about family"},"a":"mainly","ok":true},
     {"q":{"skill":"thx","type":"free","has":"Pour quoi es-tu reconnaissant"},"a":"I'm thankful for my family.","ok":true},
     {"q":{"skill":"thx","type":"free","has":"Pour quoi es-tu reconnaissant"},"a":"I am grateful for my friends and my job","ok":true},
-    {"q":{"skill":"thx","type":"free","has":"Pour quoi es-tu reconnaissant"},"a":"I'm thankful of my family","ok":false,"msg":"thankful for"}
+    {"q":{"skill":"thx","type":"free","has":"Pour quoi es-tu reconnaissant"},"a":"I'm thankful of my family","ok":false,"msg":"thankful for"},
+    {"q":{"skill":"there","type":"free","has":"Décris ta chambre"},"a":"There are a lot of books and a desk.","ok":true},
+    {"q":{"skill":"town","type":"free","has":"Décris ta ville"},"a":"In my town, there are a lot of shops and a big park.","ok":true},
+    {"q":{"skill":"town","type":"free","has":"Décris ta ville"},"a":"There are a big park.","ok":false,"msg":"There is"},
+    {"q":{"skill":"town","type":"gap","has":"Traduis en anglais : une place"},"a":"a place","ok":false,"msg":"Faux ami"},
+    {"q":{"skill":"town","type":"gap","has":"Traduis en anglais : un parking"},"a":"a parking","ok":false,"msg":"car park"},
+    {"q":{"skill":"town","type":"gap","has":"Traduis en anglais : en face de"},"a":"opposite of","ok":false,"msg":"of"}
   ]
 }
