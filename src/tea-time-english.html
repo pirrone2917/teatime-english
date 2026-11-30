@@ -2116,7 +2116,7 @@ Object.assign(TEACH,{
 })();
 
 /* Dernière leçon : à mettre à jour à chaque nouveau cours */
-const LAST={id:'2026-11-23',skills:['try','thx'],label:'Essayer & payer · Thanksgiving'};
+const LAST={id:'2026-11-30',skills:['talk','town'],label:'Parler : ma maison, ma ville'};
 
 /* =====================================================================
    2. OUTILS
@@ -3097,6 +3097,7 @@ function viewHome(){
   ${bubble('k',m[0],m[1],m[2])}
   <button class="board${done?' done':''}" data-act="play" data-m="day"><span class="ticket">${done?'RETURN':'SINGLE · 8 MIN'}</span><b>${done?'Objectif du jour atteint ✓':'Monter dans le train'}</b><span class="s">${done?"Envie d'un autre trajet ?":'Ta prochaine étape, quelques minutes'}</span>
   <ul>${items.map(t=>`<li><i style="background:${t[0]}"></i>${t[1]}</li>`).join('')}</ul><span class="go">${done?'Encore un trajet ›':'All aboard! ›'}</span></button>
+  <button class="mkcard" data-act="go" data-to="mock"><div><b>Test blanc</b><small>${pr.mockRun?'Test en cours · partie '+(pr.mockRun.p+1)+'/4':'Prépare le test de classe · noté sur 20'+(pr.mocks&&pr.mocks.length?' · dernier : '+String(pr.mocks[0].tot).replace('.',',')+'/20':'')}</small></div><span class="go">›</span></button>
   ${pr.lg?lgCard():wchCard()}
   ${lines}`;
 }
