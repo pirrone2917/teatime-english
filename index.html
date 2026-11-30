@@ -366,7 +366,7 @@ details.d summary{cursor:pointer;font-weight:700}
 .mkhero:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;border:14px solid var(--red);opacity:.9}
 .mkhero small{display:block;font-size:11.5px;letter-spacing:.2em;opacity:.75}.mkhero b{display:block;font-size:28px;line-height:1.15;margin:2px 0}.mkhero span{font-size:14.5px;opacity:.85}
 .mkcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px 16px;margin:12px 0 4px;cursor:pointer}
-.mkcard b{display:block;font-size:18px}.mkcard small{display:block;font-size:13.5px;opacity:.85;margin-top:2px}.mkcard .go{margin-left:auto;font-size:22px;color:#FFE27A}
+.mkcard b{display:block;font-size:18px}button.mkcard small,button.mkcard b{color:#fff}.mkcard small{display:block;font-size:13.5px;opacity:.85;margin-top:2px}.mkcard .go{margin-left:auto;font-size:22px;color:#FFE27A}
 .mkparts{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 12px 12px}
 .mkpt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule)}.mkpt:last-of-type{border-bottom:0}
 .mkpt .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px;margin-top:1px}
@@ -455,6 +455,7 @@ const SK=[
 ];
 SK.push({id:'house',lvl:2,name:'Vocabulaire : la maison',ic:'',c:'#7A4FB5',sheet:''});
 SK.push({id:'town',lvl:2,name:'La ville (Places in town)',ic:'',c:'#00782A',sheet:''});
+SK.push({id:'talk',lvl:2,name:'Parler : ma maison, ma ville',ic:'',c:'#2D8C9E',sheet:"<p><b>Is there a</b> … ? → <b>Yes, there is.</b> / <b>No, there isn't.</b></p><p><b>Are there any</b> … ? → <b>Yes, there are.</b> / <b>No, there aren't.</b></p><p><b>How many</b> … are there? → There <b>is one</b> … / There <b>are two</b> … / There <b>aren't any</b>.</p><p><b>How much</b> … is there? → There is <b>a lot of</b> … / There <b>isn't much</b> …</p><p><b>What is there in</b> … ? → There is <b>a</b> sofa, <b>some</b> milk and <b>some</b> eggs.</p><p><span class='wn'>!</span> <b>much / many</b> : surtout dans les questions et les phrases négatives. <b>a lot of</b> : partout, en particulier dans les phrases affirmatives. <b>much / how much</b> → indénombrable (furniture, traffic, noise) · <b>many / how many</b> → pluriel (trees, people).</p><p>Pas de contraction dans un oui court : ✗ Yes, there's. → <b>Yes, there is.</b></p>"});
 SK.push(
  {id:'shop',lvl:2,name:'Les magasins (Shops)',ic:'',c:'#00A4A7',sheet:''},
  {id:'buy',lvl:2,name:'Au magasin : Can I help you?',ic:'',c:'#9B0056',sheet:"<p><b>Le vendeur</b> (sales assistant) : Can I help you? · Do you need any help? · Yes, they're over there. · They're on the second floor. · Anything else? / Would you like anything else? · Would you like a bag? · That's £17.50, please. · Your PIN number, please. · Here's your change and your receipt.</p><p><b>Le client</b> (customer) : Have you got any guide books? · Do you sell suitcases? · Can I have four stamps, please? · I'll have this one, please. · How much is this map? · How much are these lamps? · No, that's all, thanks. · Here you are. · Thanks for your help.</p><p><b>How much is</b> + une chose · <b>How much are</b> + plusieurs choses.</p><p><b>one</b> remplace un nom au singulier : Would you like a bag? — No, thanks. I've got <b>one</b>. <b>ones</b> remplace un pluriel : The big <b>ones</b> are £25.</p><p><b>I'll have</b> (= I will have) = je vais prendre : on décide sur le moment.</p><p><span class='wn'>!</span> <b>a receipt</b> (le p est muet) = le ticket de caisse. <b>a ticket</b> = un billet (train, cinéma).</p><p>Les prix : £17.50 = <i>seventeen pounds fifty</i> · 50p = <i>fifty p</i> (ou fifty pence).</p>"},
@@ -1406,6 +1407,106 @@ D('town',"library","<b>library</b> = une bibliothèque.",{hint:"Une bibliothèqu
 D('town',"museum","<b>museum</b> : mu-se-um.",{hint:"Un musée."});
 D('town',"opposite","<b>opposite</b> = en face de.",{hint:"En face de."});
 
+/* ---------- Niveau 2 : parler de sa maison et de sa ville (fiche « My home, my town », speaking practice) ----------
+   Chaque question de la fiche devient une question à réponse libre, à l'écrit ou au micro (mode « Entretien oral »).
+   talk = type de question : sg (Is there a…?), pl (Are there any…?), hm (How many…?), hmu (How much…?), what, home, town, room, open */
+const TALK_RE={
+ yn:"^((yes|no|yeah|nope),? )?(there (is|are)( not)?|i (have|do not|have not)|we (have|do not|have not)|it (is|has)|my [a-z]+ (has|have)|of course|sure|definitely|unfortunately|actually)\\b.*$|^(yes|no|yeah|nope)$",
+ hm:"^(there (is|are)( not)?|i (have|do not|have not)|we (have|do not|have not)|it has|my [a-z]+ (has|have)|(only |just |about |more than |around )?(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|a hundred|hundreds|thousands|\\d+|none|no|zero|a few|a lot|lots|many|not many|not much|much|some|a little|very little)\\b).*$",
+ what:"^(there (is|are)( not)?|(some|a|an|one|two|three|\\d+|milk|eggs|cheese|butter|water|juice|ham|vegetables|fruit|beer|wine|nothing|not much|a lot|lots|yoghurts?|yogurts?|meat|fish|chicken|tomatoes|apples|bread|cola|coke|soda)\\b).*$",
+ home:"^((i|we) (live|am living|are living) in |in |it is |(i|we) have )?(a |an |my |our )?([\\p{L}]+ ){0,2}(house|flat|apartment|studio)\\b.*$",
+ town:"^((i|we) (live|am living|are living) in |in |it is |(i|we) have )?(a |an |my |our )?([\\p{L}]+ ){0,2}(town|city|village)\\b.*$",
+ room:"^.*\\b(kitchen|living room|lounge|sitting room|bedroom|bathroom|garden|dining room|office|room|garage|balcony|attic|cellar|hall|terrace|veranda)\\b.*$",
+ open:"^[\\p{L}0-9' ,.!-]{3,}$"};
+const UNC="milk|butter|cheese|water|juice|bread|meat|ham|jam|yoghurt|yogurt|cream|chocolate|coffee|tea|food|fruit|furniture|traffic|noise|rice|pasta|sugar|money|pollution";
+const PLN="people|trees|shops|cars|books|chairs|windows|rooms|bedrooms|bathrooms|restaurants|supermarkets|plants|posters|students|children|houses|parks|cafés|cafes|cinemas|museums";
+const TALK_BAD=[
+ [/^(yes,? there are|no,? there are not)$/,"La question est au <b>singulier</b> (Is there a…?) → <b>Yes, there is.</b> / <b>No, there isn't.</b>",['sg','uncq']],
+ [/^(yes,? there is|no,? there is not)$/,"La question est au <b>pluriel</b> (Are there…?) → <b>Yes, there are.</b> / <b>No, there aren't.</b>",['pl','plq']],
+ [/^(yes,? it is|no,? it is not)$/,"Avec <b>Is there…?</b>, on répond avec <b>there</b> : Yes, there is. / No, there isn't."],
+ [/^(yes,? they are|no,? they are not)$/,"Avec <b>Are there…?</b>, on répond avec <b>there</b> : Yes, there are. / No, there aren't."],
+ [new RegExp("^((yes|no),? )?there are (not )?(a lot of |lots of |much |many |some |any )?("+UNC+")\\b"),"Ce nom est <b>indénombrable</b> (pas de pluriel) → <b>There is</b> : there is a lot of traffic, there isn't much noise."],
+ [new RegExp("\\bmany ("+UNC+")\\b"),"Nom <b>indénombrable</b> → <b>much</b> (ou a lot of) : not much traffic, not much furniture."],
+ [new RegExp("\\bmuch ("+PLN+")\\b"),"Nom au <b>pluriel</b> → <b>many</b> (ou a lot of) : many trees, not many people."],
+ [/^((yes|no),? )?there is (not )?(a lot of |lots of |many |some |any )?([a-z]+ )?(people|children)\b/,"<b>people</b> est pluriel → <b>There are</b> a lot of people."],
+ [/\bfurnitures\b|\b(a|an) furniture\b/,"<b>furniture</b> est indénombrable : some furniture, a lot of furniture (jamais « a furniture »)."],
+ [/^((yes|no),? )?there is (some|a lot of|lots of) [a-z]+[^s]s\b/,"Nom au pluriel → <b>There are</b> : there are some eggs."],
+ [/^((yes|no),? )?there is not any [a-z]+[^s]s\b/,"Nom au pluriel → <b>There aren't any</b>."]
+];
+/* réponses justes, mais on montre la forme du cours */
+function talkTip(q,g){
+  const yn=['sg','pl','uncq','plq'].includes(q.talk),pl=['pl','plq'].includes(q.talk);
+  const full=y=>y?(pl?'Yes, there are.':'Yes, there is.'):(pl?"No, there aren't.":"No, there isn't.");
+  if(yn&&/^(yes|yeah)$/.test(g))return "Juste ! Réponse complète, comme au cours : <b>"+full(1)+"</b>";
+  if(yn&&/^(no|nope)$/.test(g))return "Juste ! Réponse complète, comme au cours : <b>"+full(0)+"</b>";
+  if(/^((yes|no),? )?there (is|are) (much|many)\b/.test(g))return "Juste, mais dans une phrase <b>affirmative</b>, on dit plutôt <b>a lot of</b> : There is a lot of traffic. (much / many : dans les questions et les négations.)";
+  if(yn&&!/\bthere\b/.test(g))return "Juste ! Avec la structure du cours : <b>"+full(!/^(no|nope)\b/.test(g))+"</b>";
+  if(['hm','hmu','what'].includes(q.talk)&&!/\bthere\b/.test(g))return "Juste ! En phrase complète : <b>"+esc(q.acc[0])+"</b>";
+  return '';
+}
+function talkCheck(q,given){
+  const g=norm(given),cands=freeCands(q,g);
+  if(/^\s*(yes|yeah),?\s+(there's|it's|they're)\s*[.!]?\s*$/i.test(given))return {ok:false,fe:"Pas de contraction dans un <b>oui</b> court : <b>Yes, there is.</b>"};
+  for(const [re,msg,ts] of TALK_BAD){if(ts&&!ts.includes(q.talk))continue;if(re.test(g)||cands.some(x=>re.test(x)))return {ok:false,fe:msg}}
+  for(const [re,msg,sk] of FREE_BAD){if(sk)continue;if(cands.some(x=>re.test(x)))return {ok:false,fe:msg}}
+  const R=new RegExp(q.re,'iu');
+  if(R.test(g)||cands.some(x=>R.test(x))){const t=talkTip(q,g);return t?{ok:true,fe:t}:{ok:true}}
+  return {ok:false};
+}
+const TALKQ=[
+ ['home',"Do you live in a house or a flat?","I live in a flat.",'home'],
+ ['home',"How many rooms are there in your home?","There are five rooms.",'hm'],
+ ['home',"How many bedrooms are there in your home?","There are two bedrooms.",'hm'],
+ ['home',"How many bathrooms are there in your home?","There is one bathroom.",'hm'],
+ ['home',"Is there a garden at your home?","Yes, there is a small garden.",'sg'],
+ ['home',"Is there a garage?","No, there isn't.",'sg'],
+ ['home',"Are there any stairs in your home?","Yes, there are.",'pl'],
+ ['home',"Is there a balcony?","No, there isn't a balcony.",'sg'],
+ ['rooms',"Is there a TV in your bedroom?","No, there isn't.",'sg'],
+ ['rooms',"How many windows are there in your bedroom?","There are two windows.",'hm'],
+ ['rooms',"Are there any posters on your bedroom walls?","No, there aren't any posters.",'pl'],
+ ['rooms',"How many books are there in your bedroom?","There are a lot of books.",'hm'],
+ ['rooms',"How much furniture is there in your bedroom?","There isn't much furniture.",'hmu'],
+ ['rooms',"Is there a sofa in your living room?","Yes, there is a big sofa.",'sg'],
+ ['rooms',"Are there any plants in your living room?","Yes, there are some plants.",'pl'],
+ ['rooms',"How many chairs are there in your kitchen?","There are four chairs.",'hm'],
+ ['rooms',"Is there a dishwasher in your kitchen?","Yes, there is.",'sg'],
+ ['rooms',"What is there in your fridge?","There is some milk, some cheese and some eggs.",'what'],
+ ['town',"Do you live in a town, a city or a village?","I live in a city.",'town'],
+ ['town',"Is there a cinema in your town?","Yes, there is.",'sg'],
+ ['town',"Is there a theatre in your town?","Yes, there is a big theatre.",'sg'],
+ ['town',"Are there any shops near your home?","Yes, there are some shops near my home.",'pl'],
+ ['town',"How many supermarkets are there in your town?","There are a lot of supermarkets.",'hm'],
+ ['town',"Is there a park near your home?","Yes, there is a park near my home.",'sg'],
+ ['town',"Is there a library in your town?","Yes, there is.",'sg'],
+ ['town',"Are there any restaurants in your street?","No, there aren't any restaurants in my street.",'pl'],
+ ['much',"Is there much traffic in your town?","Yes, there is a lot of traffic.",'uncq'],
+ ['much',"Are there many trees in your street?","No, there aren't many trees.",'plq'],
+ ['much',"Is there a lot of noise in your street?","No, there isn't much noise.",'uncq'],
+ ['much',"Are there many young people in your town?","Yes, there are a lot of young people.",'plq'],
+ ['bonus',"What is your favourite room in your home?","My favourite room is the living room.",'room'],
+ ['bonus',"What is your favourite place in your town?","My favourite place is the park.",'open'],
+ ['bonus',"What is there for young people in your town?","There are some cafés, a cinema and a swimming pool.",'open']];
+const TALKW={sg:"<b>Is there a…?</b> → <b>Yes, there is.</b> / <b>No, there isn't.</b> (singulier)",pl:"<b>Are there any…?</b> → <b>Yes, there are.</b> / <b>No, there aren't.</b> (pluriel)",
+ hm:"<b>How many … are there?</b> → <b>There is one</b> … / <b>There are two</b> … / <b>There aren't any</b>.",hmu:"<b>How much … is there?</b> (indénombrable) → <b>There is a lot of</b> … / <b>There isn't much</b> …",
+ what:"<b>What is there in…?</b> → <b>There is</b> a sofa, <b>some</b> milk and <b>some</b> eggs.",uncq:"Nom indénombrable (traffic, noise) → <b>Yes, there is</b> a lot of traffic. / <b>No, there isn't</b> much traffic.",
+ plq:"Nom pluriel (trees, people) → <b>Yes, there are</b> a lot of trees. / <b>No, there aren't</b> many trees.",home:"<b>I live in a</b> house / flat.",town:"<b>I live in a</b> town / city / village.",room:"<b>My favourite room is the</b> kitchen.",open:"Réponds en phrase complète, avec <b>There is / There are</b> si tu peux."};
+TALKQ.forEach(([room,p,ex,t])=>F('talk',p,TALK_RE[t==='sg'||t==='pl'||t==='uncq'||t==='plq'?'yn':t]||TALK_RE.open,ex,TALKW[t],{talk:t,say:p,room}));
+SKM.talk.rooms={home:"A. My home",rooms:"B. In my rooms",town:"C. My town",much:"D. Much, many, a lot of",bonus:"Bonus"};SKM.talk.roomLbl='partie par partie';
+M('talk',"Is there a garden at your home? — (oui)",["Yes, there is.","Yes, there's.","Yes, there are.","Yes, it is."],"Question au singulier → <b>Yes, there is.</b> Pas de contraction dans un oui court.");
+M('talk',"Are there any shops near your home? — (non)",["No, there aren't.","No, there isn't.","No, they aren't.","No, there not."],"Question au pluriel → <b>No, there aren't.</b>");
+M('talk',"How many bathrooms are there? — (1)",["There is one bathroom.","There are one bathroom.","It is one bathroom.","There have one bathroom."],"Un seul → <b>There is one</b> bathroom.");
+M('talk',"How much furniture is there in your bedroom?",["There isn't much furniture.","There aren't many furnitures.","There isn't many furniture.","There aren't much furniture."],"<b>furniture</b> est indénombrable : There isn't <b>much</b> furniture (jamais « furnitures »).");
+M('talk',"Is there much traffic in your town? — (beaucoup)",["Yes, there is a lot of traffic.","Yes, there are a lot of traffic.","Yes, there is many traffic.","Yes, there are many traffics."],"traffic = indénombrable → <b>There is a lot of</b> traffic.");
+M('talk',"Are there many young people in your town? — (beaucoup)",["Yes, there are a lot of young people.","Yes, there is a lot of young people.","Yes, there are much young people.","Yes, there is many young people."],"people = pluriel → <b>There are a lot of</b> people.");
+M('talk',"Phrase affirmative : « Il y a beaucoup de bruit. » →",["There is a lot of noise.","There is many noise.","There are a lot of noises.","There is much noises."],"Dans une phrase affirmative, on dit <b>a lot of</b>. noise = indénombrable → There <b>is</b>.");
+G('talk',"Is there a balcony? — No, there ___.",["isn't","is not"],"Singulier, négatif → <b>No, there isn't.</b>",{wr:{"aren't":"La question est au singulier (Is there…?) → <b>isn't</b>.","is":"C'est un « non » → <b>isn't</b>."}});
+G('talk',"Are there any posters? — Yes, there ___.",["are"],"Pluriel → <b>Yes, there are.</b>",{wr:{"is":"La question est au pluriel (Are there…?) → <b>are</b>.","'re":"Pas de contraction dans un oui court : <b>Yes, there are.</b>"}});
+G('talk',"How ___ chairs are there in your kitchen?",["many"],"chairs = pluriel → <b>How many</b>.",{wr:{"much":"chairs se compte → <b>How many</b>."}});
+G('talk',"How ___ furniture is there in your bedroom?",["much"],"furniture = indénombrable → <b>How much</b>.",{wr:{"many":"furniture ne se compte pas → <b>How much</b>."}});
+G('talk',"There aren't ___ trees in my street. (beaucoup, négatif)",["many","a lot of"],"Négatif + pluriel → <b>many</b> (ou a lot of).",{wr:{"much":"trees = pluriel → <b>many</b>."}});
+G('talk',"There isn't ___ noise in my street. (beaucoup, négatif)",["much","a lot of"],"Négatif + indénombrable → <b>much</b> (ou a lot of).",{wr:{"many":"noise = indénombrable → <b>much</b>."}});
+
 
 /* =====================================================================
    COURS ENSEIGNÉS — Miss Kokkinis montre AVANT de demander.
@@ -1992,6 +2093,20 @@ Object.assign(TEACH,{
   Qm('town',"The café is ___ the bank and the hotel.",["between","opposite","next","in front"],"Entre deux choses → <b>between</b> … and …"),
   Lc("Is there a library near here? — Yes, there is.","Y a-t-il une bibliothèque près d'ici ? — Oui.","Réponse courte : <b>Yes, there is.</b> / <b>No, there isn't.</b> (✗ Yes, there's.)"),
   Qf('town',"À toi ! Décris ta ville en une phrase : « There is … » ou « There are … »","^(there (is|are)|it is|my (town|city|village) is|i live in) [\\p{L}0-9' ,-]{3,}$","In my town, there are some nice shops and a big park.","<b>There is</b> + un lieu · <b>There are</b> + plusieurs lieux.")
+ ],
+ talk:[
+  Lc("Is there a garden? — Yes, there is. / No, there isn't.","Il y a un jardin ? — Oui. / Non.","Question au <b>singulier</b> : <b>Is there a…?</b> On répond avec <b>there</b>, pas avec it. Pas de contraction dans le oui : ✗ Yes, there's."),
+  Lc("Are there any shops? — Yes, there are. / No, there aren't.","Il y a des magasins ? — Oui. / Non.","Question au <b>pluriel</b> : <b>Are there any…?</b>"),
+  Qm('talk',"Is there a garage? — (non)",["No, there isn't.","No, there aren't.","No, it isn't.","No, there's not a."],"Singulier → <b>No, there isn't.</b>"),
+  Lc("How many bedrooms are there? — There are two bedrooms.","Combien y a-t-il de chambres ? — Il y a deux chambres.","Réponse : <b>There is one</b> … / <b>There are two</b> … / <b>There aren't any</b>."),
+  Lc("How much furniture is there? — There isn't much furniture.","Combien de meubles y a-t-il ? — Il n'y a pas beaucoup de meubles.","<b>furniture</b> (les meubles) ne se compte pas en anglais → <b>How much</b>, <b>There is</b>, jamais « furnitures »."),
+  Qm('talk',"How much furniture is there in your bedroom?",["There isn't much furniture.","There aren't many furnitures.","There isn't many furniture.","There aren't much furniture."],"furniture = indénombrable → <b>There isn't much</b> furniture."),
+  Lc("What is there in your fridge? — There is some milk and some eggs.","Qu'est-ce qu'il y a dans ton frigo ? — Il y a du lait et des œufs.","Le verbe suit le <b>premier</b> nom : There <b>is</b> some milk and some eggs."),
+  Lc("Is there much traffic? — Yes, there is a lot of traffic.","Il y a beaucoup de circulation ? — Oui, il y a beaucoup de circulation.","<b>much / many</b> : surtout dans les questions et les négations. <b>a lot of</b> : partout, surtout dans les phrases affirmatives."),
+  Lc("Are there many young people? — No, there aren't many.","Il y a beaucoup de jeunes ? — Non, pas beaucoup.","<b>much</b> + indénombrable (traffic, noise, furniture) · <b>many</b> + pluriel (trees, people)."),
+  Qm('talk',"Is there a lot of noise in your street? — (non, pas beaucoup)",["No, there isn't much noise.","No, there aren't many noise.","No, there isn't many noise.","No, there aren't much noises."],"noise = indénombrable → <b>There isn't much</b> noise."),
+  Lc("My favourite room is the living room.","Ma pièce préférée, c'est le salon.","<b>My favourite</b> + nom + <b>is</b> … (UK : favourite, US : favorite)."),
+  {q:TQ('talk',{type:'free',prompt:"À toi ! Is there a park near your home?",re:TALK_RE.yn,acc:["Yes, there is a park near my home."],why:"<b>Yes, there is.</b> / <b>No, there isn't.</b>",talk:'sg',say:"Is there a park near your home?"})}
  ]
 });
 
@@ -2038,13 +2153,13 @@ const FREE_BAD=[
   [/\b(have|has|'ve)( got)? (\d+|[\p{L}-]+) years\b|\b(have|has) \d+$/u,"L'âge se dit avec <b>to be</b> : <b>I'm 33</b> (pas « I have 33 years »)."],
   [/(?<!\band )\bi (is|are)\b|\b(he|she|it) (am|are)\b|\b(you|we|they) (am|is)\b/,"Le verbe <b>to be</b> ne va pas avec ce sujet : I <b>am</b> · he/she/it <b>is</b> · you/we/they <b>are</b>."],
   [new RegExp("\\b(i am|you are|he is|she is|my [a-z]+ is) ("+JOBS+")\\b"),"Avec un métier, on met <b>a / an</b> : <b>I'm a student</b>, <b>she's an engineer</b>."],
-  [/^there is (two|three|four|five|six|seven|eight|nine|ten|\d+|many|several|lots of)\b/,"Plusieurs choses → <b>There are</b> : There are two chairs."],
+  [/^there is (two|three|four|five|six|seven|eight|nine|ten|\d+|many|several)\b/,"Plusieurs choses → <b>There are</b> : There are two chairs."],
   [/^there are (a|an|one)\b(?! (lot|few|couple|pair)\b)/,"Une seule chose → <b>There is</b> : There is a bed."],
   [/^(i|you|we|they)( (often|always|usually|sometimes|never|also|really|still))? (?!was\b|always\b|sometimes\b|perhaps\b|guess\b|miss\b|kiss\b|pass\b|dress\b|cross\b)([\p{L}]+[^s'\s]s)\b/u,"Avec <b>I / you / we / they</b>, pas de -s au verbe : I <b>speak</b>, I <b>go</b>, I <b>play</b>."],
   [/^(he|she|it)( (often|always|usually|sometimes|never|also|really))? (go|do|have|play|like|live|love|want|get|drink|eat|watch|work|hate|speak|read|cook|swim|come|make|take|need|know|think|study)\b/,"Avec <b>he / she / it</b>, le verbe prend un -s : she <b>goes</b>, he <b>plays</b>."],
   [/^there (is|are) any\b|^i (have|'ve)( got)? any\b|^i have got any\b/,"Phrase affirmative → <b>some</b>. <b>any</b> sert pour les questions et les phrases négatives."],
   [/\b(enjoy|don't mind|do not mind) to \p{L}+/u,"Après <b>enjoy</b> et <b>don't mind</b>, toujours <b>-ing</b> : I enjoy swimming."],
-  [/\b(je|tu|nous|vous|les|des|une|est|et|avec|suis|mange|mes|dans|chez|pour|pas|aime|habite)\b/,"Écris ta phrase <b>en anglais</b>."],
+  [/\b(je|tu|nous|vous|les|des|une|est|et|avec|suis|mange|mes|dans|chez|pour|pas|aime|habite|ma|mon|oui|cuisine|chambre|salon|maison|ville|j'ai|c'est|il y a)\b/,"Écris ta phrase <b>en anglais</b>."],
   /* vêtements, couleurs, présent continu (3e élément = stations concernées) */
   [/\b(a|one) (jeans|trousers|shorts|leggings|pyjamas|sunglasses)\b/,"<b>jeans, trousers, shorts…</b> sont toujours au pluriel : pas de <b>a</b> devant. Dis <b>jeans</b> ou <b>a pair of jeans</b>.",['clo','col','pc']],
   [/\b(jeans|trousers|shorts|leggings|pyjamas|sunglasses|clothes) is\b/,"Ce mot est <b>toujours pluriel</b> → verbe au pluriel : my jeans <b>are</b>.",['clo','col','pc']],
@@ -2068,6 +2183,7 @@ function freeCands(q,g){
   return out;
 }
 function freeCheck(q,given){
+  if(q.talk)return talkCheck(q,given);
   const g=norm(given),cands=freeCands(q,g),sh=(q.short||q.bare)&&SHORT[q.skill];
   for(const [re,msg,sk] of FREE_BAD){if(sk&&!sk.includes(q.skill))continue;if(sh&&/Écris/.test(msg))continue;if(re.test(g)||cands.some(x=>re.test(x)))return {ok:false,fe:msg}}
   const R=new RegExp(q.re,'iu');
@@ -2428,6 +2544,16 @@ function micListen(it,target,check){
   r.onend=()=>{if(!got){it.mic={st:'err',msg:"Je n'ai rien entendu. Appuie et parle tout de suite."};render()}};
   try{r.start()}catch(e){it.mic={st:'err',msg:"Micro indisponible ici. Répète simplement à voix haute"};render()}
 }
+/* entretien oral : on écoute la réponse, on garde la transcription qui est juste (s'il y en a une), puis on corrige comme une réponse écrite */
+function micAnswer(it){
+  if(!SRc)return;stopSpeak();let r;try{r=new SRc()}catch(e){it.mic={st:'err',msg:"Micro indisponible sur ce téléphone : écris ta réponse."};render();return}
+  r.lang='en-GB';r.interimResults=false;r.maxAlternatives=4;let got=false;it.mic={st:'on'};render();
+  r.onresult=e=>{got=true;const alts=[...e.results[0]].map(x=>x.transcript).filter(Boolean);const best=alts.find(a=>judge(it.q,a).ok)||alts[0]||'';
+    it.mic={st:'done',heard:best};it.val=best;track('mic',{k:'oral'});render();if(best)submit(false)};
+  r.onerror=e=>{got=true;it.mic={st:'err',msg:e.error==='not-allowed'||e.error==='service-not-allowed'?"Le micro n'est pas autorisé : tu peux l'activer dans les réglages, ou écrire ta réponse.":"Je n'ai rien entendu. Appuie et parle tout de suite, ou écris ta réponse."};render()};
+  r.onend=()=>{if(!got){it.mic={st:'err',msg:"Je n'ai rien entendu. Appuie et parle tout de suite, ou écris ta réponse."};render()}};
+  try{r.start()}catch(e){it.mic={st:'err',msg:"Micro indisponible ici : écris ta réponse."};render()}
+}
 /* un dialogue entier : chaque réplique avec la voix de son personnage, l'une après l'autre */
 function speakSeq(lines){
   stopSpeak();const my=SEQ;
@@ -2598,11 +2724,13 @@ function startSession(mode,o){
       o.etape={sid:f.id,k};label=short(f.id)+' · '+e.n;o.items=its}
     else{label='Séance du jour';qs=buildDay()}
   }
+  else if(mode==='oral'){label='Entretien oral';const t=Q.filter(q=>q.skill==='talk'&&q.type==='free');const byR=k=>shuffle(t.filter(q=>q.room===k));qs=shuffle(byR('home').slice(0,2).concat(byR('rooms').slice(0,3),byR('town').slice(0,2),byR('much').slice(0,2),byR('bonus').slice(0,1)));o.oral=true}
   else if(mode==='last'){label='Dernière leçon';qs=pick(10,{pool:Q.filter(q=>LAST.skills.includes(q.skill))})}
   if(!qs.length&&!o.items){toast(mode==='errors'?"Aucune erreur à revoir pour l'instant":"Pas de question disponible pour ce choix.");return}
   const snap={};[...new Set((o.items?o.items.filter(x=>x.q).map(x=>x.q):qs).map(q=>q.skill))].forEach(k=>{const I=skillInfo(k);snap[k]={st:I.st,ok:I.c.ok}});
   const mk=mode==='game'?'game:'+o.g:mode==='unit'?(o.step?'unit:'+o.step:'unit'):mode;track('start',{k:mk});
   S.play={review:!!o.review,etape:o.etape||null,easy:!!(o.etape&&o.etape.k==='disc'),mk,t0:Date.now(),mode,label,fb,timer,items:o.items?o.items.map(x=>x.learn||x.dialog||x.speak?x:Object.assign(prep(x.q,o.etape&&o.etape.k==='disc'),x.rev?{rev:1}:{})):qs.map(q=>prep(q)),i:0,combo:0,maxCombo:0,xp:0,answers:[],phase:'ask',quit:false,unit:o.skill||null,room:o.room||null,g:o.g||null,step:o.step||null,snap};
+  if(o.oral)S.play.items.forEach(x=>{if(x.q&&x.q.type==='free')x.oral=1});
   S.screen='play';render();startTimer();autoSay();
 }
 function startTimer(){
@@ -2617,6 +2745,7 @@ function startTimer(){
 function autoSay(){
   const P=S.play;if(!P||P.phase!=='ask'||DB.noAuto)return;const cur_=P.items[P.i];
   if(cur_.learn&&cur_.learn.en){setTimeout(()=>speak(cur_.learn.en,.8),400);return}
+  if(cur_.oral&&cur_.q&&cur_.q.say){setTimeout(()=>speak(cur_.q.say,.85),400);return}
   if(!cur_.q)return;const q=cur_.q;
   const vv=q.sayw?voiceOf(q.sayw):undefined;
   if(q.type==='dict')setTimeout(()=>speak(q.word,undefined,vv),350);
@@ -2949,6 +3078,7 @@ function viewDepot(){
   const pr=cur(),sc=pr.scope,eN=errPool().length;
   return `${bubble('k','happy','The depot',"Ici, tu t'entraînes librement, en plus de ton trajet du jour : jeux, révisions au hasard, examen blanc.")}
   <button class="mkcard" data-act="go" data-to="mock"><div><b>Test blanc</b><small>${pr.mockRun?'Test en cours · partie '+(pr.mockRun.p+1)+'/4':'Lecture, audition, langue, rédaction · noté sur 20'+(pr.mocks&&pr.mocks.length?' · dernier : '+String(pr.mocks[0].tot).replace('.',',')+'/20':'')}</small></div><span class="go">›</span></button>
+  <button class="mkcard" data-act="play" data-m="oral" style="background:#2D8C9E;margin-top:4px"><div><b>Entretien oral</b><small>My home, my town : 10 questions à voix haute, réponds au micro</small></div><span class="go">›</span></button>
   <h2 class="h2">Défis</h2>${pr.lg?wchCard():lgCard()}
   <h2 class="h2">Entraînement libre</h2>
   <div class="seg" role="group" aria-label="Contenu">${[['mix','Mélange'],['2','Niveau 2'],['1','Niveau 1']].map(([k,l])=>`<button class="${sc===k?'on':''}" data-act="scope" data-k="${k}">${l}</button>`).join('')}</div>
@@ -3016,6 +3146,7 @@ function viewLesson(){
   <div class="counts"><div><b style="color:var(--green)">${I.c.ok}</b>${bd('ok')}</div><div><b style="color:var(--blue)">${I.c.cur}</b>${bd('cur')}</div><div><b style="color:var(--amber)">${I.c.frag}</b>${bd('frag')}</div><div><b style="color:var(--mute)">${I.c.new}</b>${bd('new')}</div></div>
   <small>Sur ${I.n} questions. Une question est retenue quand tu l'as réussie 3 fois, sur au moins 2 jours différents : c'est ce qui prouve que tu ne l'oublies pas.</small>
   ${wordsHtml(s)}
+  ${s.id==='talk'?`<button class="mkcard" data-act="play" data-m="oral" style="margin:14px 0 4px"><div><b>Entretien oral</b><small>10 questions posées à voix haute : tu réponds au micro${SRc?'':' (ou par écrit)'}</small></div><span class="go">›</span></button>`:''}
   ${s.rooms?`<p class="lbl" style="margin-top:16px">S'entraîner ${s.roomLbl||'pièce par pièce'}</p><div class="grid2" style="margin-bottom:14px">${Object.entries(s.rooms).map(([k,n])=>`<button class="btn" style="margin:0;font-size:15px" data-act="unit" data-id="${s.id}" data-room="${k}">${n}</button>`).join('')}</div>`:''}`;
 }
 /* ---------- passeport ---------- */
@@ -3077,7 +3208,7 @@ function viewSettings(){
   <p class="lbl">Récupérer ma progression</p><input id="imp" class="inp" autocomplete="off" autocapitalize="characters" placeholder="Ex : K7P-4QX">
   <button class="btn ghost full" data-act="import">Récupérer</button>${S.msg?`<div class="warn">${esc(S.msg)}</div>`:''}
   <h2 class="h2">Autre</h2>
-  <small>Version de l'appli : 30/11/2026 20:39 · 81814081</small>
+  <small>Version de l'appli : 30/11/2026 20:52 · 13842b39</small>
   <small>Icônes des objets : <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (licence CC BY-SA 4.0). Voix : Deepgram Aura via Cloudflare.</small>
   <button class="btn ghost full" data-act="switch">Changer de profil</button><button class="btn dng full" data-act="askdel">Supprimer ce profil</button>
   ${storageOK?'':'<div class="warn">Sauvegarde indisponible dans ce navigateur : ouvre le lien dans Safari ou Chrome.</div>'}
@@ -3132,12 +3263,14 @@ function viewPlay(){
   }else if(q.type==='match'){
     h+=`<div class="q">${esc(q.title)}</div>`;
   }else{
+    if(it.oral&&!it.showQ&&!fb)h+=`<div class="q"><span class="qi">${IC.ear}</span>Écoute la question, puis réponds en anglais.</div><button class="lnk" data-act="showq" style="margin:-4px 0 6px">Voir la question écrite</button>`;else
     h+=`<div class="q">${q.aud||(q.say&&q.type==='mcq'&&!q.role)?`<span class="qi">${IC.ear}</span>`:q.role?`<span class="qi">${IC.talk}</span>`:''}${esc(q.prompt.replace(/^🎧 /,'')).replace(/___/g,'<span class="blank"></span>')}</div>`;
     if(q.say)h+=`<div class="spk"><button class="btn" data-act="say">${IC.spk} Écouter</button><button class="btn" data-act="slow">Plus lent</button></div>`;
   }
   if(q.type==='mcq'){
     h+=`<div>${it.opts.map((o,i)=>{let c='opt';if(fb){if(o.ok)c+=' good';else if(it.sel===i)c+=' wrong'}else if(it.sel===i)c+=' sel';return `<button class="${c}" data-act="pick" data-i="${i}" ${fb?'disabled':''}>${esc(o.t)}</button>`}).join('')}</div>`;
   }else if(q.type==='gap'||q.type==='dict'||q.type==='free'){
+    if(it.oral&&SRc&&!fb)h+=`<div class="lrep" style="margin:8px 0">${IC.say} <b>Réponds à voix haute :</b> appuie, puis parle.<button class="btn mic${it.mic&&it.mic.st==='on'?' on':''}" data-act="micans">${it.mic&&it.mic.st==='on'?IC.mic+' Je t\'écoute…':IC.mic+' Je réponds au micro'}</button>${it.mic&&it.mic.st==='err'?`<div class="micfb ko">${it.mic.msg}</div>`:''}</div><small class="mut" style="display:block;margin:0 0 4px">Ou écris ta réponse :</small>`;
     h+=`<input class="inp" data-input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ta réponse…" value="${esc(it.val||'')}" ${fb?'disabled':''}>`;
   }else if(q.type==='ord'){
     h+=`<div class="line">${it.ans.map(t=>`<button class="tile in" data-act="untile" data-k="${t.i}">${esc(t.w)}</button>`).join('')}</div>
@@ -3523,6 +3656,7 @@ const MK_STAT=[["I ___ a new coat for the winter.",["need","am needing"]],["This
 const MK_THERE=[[["___ three bedrooms upstairs.","There are"],["___ some milk in the fridge.","There is"],["___ a lot of shops in the town centre.","There are"],["___ a big park near my flat.","There is"],["___ a sofa and two armchairs in the living room.","There is"],["___ two cafés opposite the station.","There are"],["___ some people at the bus stop.","There are"],["___ some bread on the table.","There is"]],
  [["___ any eggs in the fridge.","There aren't",["There aren't","There isn't"]],["___ a lift in my building.","There isn't",["There isn't","There aren't"]],["___ any cheese.","There isn't",["There isn't","There aren't"]],["___ any cinemas in my village.","There aren't",["There aren't","There isn't"]]],
  [["___ a bank near here?","Is there",["Is there","Are there"]],["___ any shops in your street?","Are there",["Are there","Is there"]],["How many bedrooms ___?","are there",["are there","is there","there are","there is"]],["___ a café in the museum?","Is there",["Is there","Are there"]]]];
+const MK_SHORT=[["Is there a garden at your home? — No, there ___.",["isn't","is not"]],["Are there any shops near your home? — Yes, there ___.",["are"]],["Is there a cinema in your town? — Yes, there ___.",["is"]],["Are there any posters on your walls? — No, there ___.",["aren't","are not"]],["Is there much traffic in your town? — No, there isn't ___ traffic.",["much","a lot of"]],["How much furniture is there? — There ___ much furniture.",["isn't","is not"]]];
 const MK_SA=[["I've got ___ new shoes.","some"],["There isn't ___ milk in the fridge.","any"],["Have you got ___ black jeans?","any"],["We need ___ bread for dinner.","some"],["There aren't ___ shops in my village.","any"],["Would you like ___ coffee?","some"],["Are there ___ restaurants near here?","any"],["I'd like ___ stamps, please.","some"],["She doesn't buy ___ clothes online.","any"],["There are ___ nice parks in Liège.","some"]];
 const MK_HM=[["___ bedrooms are there in your house?","How many"],["___ is this jacket?","How much"],["___ milk do we need?","How much"],["___ people live in your town?","How many"],["___ money have you got?","How much"],["___ T-shirts do you want?","How many"],["___ are these shoes?","How much"],["___ bread do you buy every week?","How much"],["___ shops are there in your street?","How many"],["___ time do you spend in town?","How much"]];
 function mkLang(){
@@ -3533,6 +3667,7 @@ function mkLang(){
   const sa=shuffle(MK_SA.slice());const sa3=[sa.find(x=>x[1]==='some'),sa.find(x=>x[1]==='any'),sa.filter(x=>x!==sa.find(y=>y[1]==='some')&&x!==sa.find(y=>y[1]==='any'))[0]];
   sa3.forEach((t,i)=>{const why=t[1]==='some'?"Phrase affirmative (ou proposition : Would you like…?) → <b>some</b>.":"Question ou négation → <b>any</b>.";
     L.push(i%2?{id:id(),k:'gap',q:t[0]+" (some / any)",acc:[t[1]],why,sk:'some'}:{id:id(),k:'mcq',q:t[0],opts:shuffle(['some','any']),ok:t[1],why,sk:'some'})});
+  {const t=rnd(MK_SHORT);L.push({id:id(),k:'gap',q:t[0],acc:t[1],why:"Réponse avec <b>there</b> : singulier ou indénombrable → <b>is / isn't</b> · pluriel → <b>are / aren't</b>. much + indénombrable, many + pluriel.",sk:'talk'})}
   shuffle(MK_HM.slice()).slice(0,3).forEach((t,i)=>{const why=t[1]==='How many'?"Nom pluriel (qu'on compte) → <b>How many</b>.":"Indénombrable, ou un prix → <b>How much</b>.";
     L.push(i===1?{id:id(),k:'gap',q:t[0].replace('___','How ___')+" (much / many)",acc:[t[1].split(' ')[1]],why,sk:'much'}:{id:id(),k:'mcq',q:t[0],opts:shuffle(['How much','How many']),ok:t[1],why,sk:'much'})});
   const ok=q=>!q.sw&&!q.pic&&((q.type==='gap'&&/^Traduis en anglais/.test(q.prompt))||(q.type==='mcq'&&/en français \?$/.test(q.prompt)));
@@ -3586,7 +3721,7 @@ function mkComment(res){
   return t;
 }
 /* ---- écrans ---- */
-const MKTH=[['La maison',['house','there']],['La ville',['town']],['Les magasins',['shop','buy','try']],['Les vêtements',['clo','col']],['Présent simple',['ps']],['Présent continu',['pc']],['There is / There are',['there']],['Some / any',['some','count']],['How much / How many',['much']]];
+const MKTH=[['La maison',['house','there','talk']],['La ville',['town','talk']],['Les magasins',['shop','buy','try']],['Les vêtements',['clo','col']],['Présent simple',['ps']],['Présent continu',['pc']],['There is / There are',['there']],['Some / any',['some','count']],['How much / How many',['much']]];
 function viewMock(){
   const pr=cur(),m=pr.mockRun;
   if(S.mockRes!=null)return viewMockRes();
@@ -3699,6 +3834,8 @@ const A={
   learnNext:()=>{const P=S.play,it=P.items[P.i];it.res='seen';stopSpeak();next()},
   sayl:()=>{const it=S.play.items[S.play.i];speak(it.learn.en,.8)},
   mic:()=>{const it=S.play.items[S.play.i];if(it.learn)micListen(it,it.learn.en)},
+  showq:()=>{const it=S.play.items[S.play.i];it.showQ=1;render()},
+  micans:()=>{const it=S.play.items[S.play.i];if(it&&it.q)micAnswer(it)},
   micq:()=>{const it=S.play.items[S.play.i];if(it.speak)micListen(it,it.speak.q.acc[0],t=>freeCheck(it.speak.q,t))},
   sayls:()=>{const it=S.play.items[S.play.i];speak(it.learn.en,.55)},
   sayline:d=>{const it=S.play.items[S.play.i],l=it.dialog[+d.i];speak(l[1],.8,voiceOf(l[0]))},
