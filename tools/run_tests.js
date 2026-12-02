@@ -76,6 +76,26 @@ if (A.MOCK) {
     if (c.msg && !e.toLowerCase().includes(c.msg.toLowerCase())) fail(`Rédaction : faute non repérée (« ${c.msg} ») : « ${c.text} » → ${e || 'rien'}`); });
 }
 
+/* 2 ter. Le micro : répéter UNE des formes d'une carte doit suffire */
+if (!A.sayScore) fail("sayScore n'est pas exporté : le micro n'est pas testé.");
+else {
+  const SEUIL = 0.75;
+  JSON.parse(fs.readFileSync(path.join(__dirname, 'tests', 'say.json'), 'utf8')).cases.forEach((c) => { n++;
+    const sc = A.sayScore(c.target, c.heard);
+    if ((sc >= SEUIL) !== c.ok) fail(`Micro : ${c.ok ? 'répétition JUSTE refusée' : 'répétition FAUSSE acceptée'} (score ${sc.toFixed(2)}) : « ${c.target} » → « ${c.heard} »`);
+  });
+  /* garde-fou : sur CHAQUE carte de leçon à plusieurs formes, dire n'importe laquelle doit passer */
+  for (const k in A.TEACH) A.TEACH[k].forEach((c) => {
+    if (!(c.learn && c.learn.en)) return;
+    const formes = String(c.learn.en).split(/\s+[—–]\s+|\s+\/\s+/).map((x) => x.trim()).filter((x) => x.length > 1);
+    if (formes.length < 2) return;
+    formes.forEach((f) => { n++;
+      const sc = A.sayScore(c.learn.en, f);
+      if (sc < SEUIL) fail(`Micro : répéter « ${f} » (score ${sc.toFixed(2)}) est refusé sur la carte « ${c.learn.en} »`);
+    });
+  });
+}
+
 /* 3. Les voix : toute phrase lue par l'appli doit être dans la liste du serveur */
 try {
   const L = new Set(JSON.parse(fs.readFileSync(path.join(OUT, 'tts.json'), 'utf8')));

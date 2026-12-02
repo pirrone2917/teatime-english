@@ -2526,33 +2526,72 @@ function speak(t,rate,v,onend,inSeq){
   }catch(e){clearTimeout(tm);fail()}
 }
 /* Micro (optionnel) : le navigateur écoute et on compare avec la phrase. Rien n'est envoyé à notre serveur. */
-const SRc=(()=>{try{return window.SpeechRecognition||window.webkitSpeechRecognition||null}catch(e){return null}})();
+/* Sur iPhone, l'API de dictée existe mais ne rend JAMAIS de résultat dans une appli ajoutée à
+   l'écran d'accueil (limite d'Apple, WebKit #225298, sans correctif). Détecter sa présence ne
+   suffit donc pas : on ne propose le micro que là où il marche vraiment. */
+const MICOFF=(()=>{try{
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return 'absent';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const seul=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  return ios&&seul?'ios-pwa':'';
+}catch(e){return 'absent'}})();
+const SRc=MICOFF?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
 const wordsOf=x=>normLoose(x).split(' ').filter(Boolean);
-function sayScore(target,heard){const T=wordsOf(target),H=new Set(wordsOf(heard));if(!T.length)return 0;return T.filter(w=>H.has(w)).length/T.length}
+/* une carte peut proposer plusieurs formes (« A. — B. » ou « A / B ») : l'élève n'en dit qu'une, on garde la meilleure */
+const sayForms=t=>String(t||'').split(/\s+[—–]\s+|\s+\/\s+/).map(x=>x.trim()).filter(x=>x.length>1);
+function sayScore(target,heard){const H=new Set(wordsOf(heard));const une=t=>{const T=wordsOf(t);return T.length?T.filter(w=>H.has(w)).length/T.length:0};const F=sayForms(target);return Math.max(0,...(F.length?F:[String(target||'')]).map(une))}
 function micFb(it){const m=it.mic;if(!m||m.st==='on')return '';
   if(m.st==='err')return `<div class="micfb ko">${m.msg}</div>`;
   if(m.fe&&!m.ok)return `<div class="micfb ko"><b>Presque.</b> J'ai entendu : « ${esc(m.heard||'…')} ». ${m.fe}</div>`;
   return `<div class="micfb ${m.ok?'ok':'ko'}">${m.ok?'<b class="yes">✓ Bien dit !</b>':'<b>Presque, réessaie.</b>'} J'ai entendu : « ${esc(m.heard||'…')} »</div>`}
-function micListen(it,target,check){
-  if(!SRc)return;stopSpeak();
-  let r;try{r=new SRc()}catch(e){it.mic={st:'err',msg:"Micro indisponible sur ce téléphone. Répète simplement à voix haute"};render();return}
-  r.lang='en-GB';r.interimResults=false;r.maxAlternatives=4;let got=false;
+const micWhy=()=>MICOFF==='ios-pwa'
+ ?`<div class="micfb ko"><b>Sur iPhone, le micro ne marche pas dans l'appli installée.</b> Ce n'est pas une panne de Tea Time : Apple ne l'autorise pas. Réponds par écrit, ou ouvre Tea Time dans <b>Safari</b> (pas par l'icône de l'écran d'accueil) — là, le micro fonctionne.</div>`
+ :`<div class="micfb ko"><b>Ce téléphone n'a pas la dictée en anglais.</b> Dis quand même la phrase à voix haute : c'est ça qui compte.</div>`;
+let SRrun=null;
+const SRMSG={
+ 'not-allowed':"Le micro n'est pas autorisé. Autorise-le dans les réglages du téléphone, ou réponds par écrit.",
+ 'service-not-allowed':"La dictée est désactivée sur ce téléphone. Réglages › Général › Clavier › Activer la dictée — ou réponds par écrit.",
+ 'no-speech':"Je n'ai rien entendu. Appuie, puis parle tout de suite.",
+ 'audio-capture':"Je n'arrive pas à atteindre le micro. Ferme les autres applis qui l'utilisent, ou réponds par écrit.",
+ 'network':"Le micro a besoin d'internet pour comprendre l'anglais. Réponds par écrit pour l'instant.",
+ 'language-not-supported':"Ce téléphone n'a pas l'anglais pour la dictée. Réponds par écrit."
+};
+/* Une seule écoute à la fois, et jamais d'attente sans fin : si le téléphone ne répond pas,
+   on rend la main avec un message au lieu de laisser « Je t'écoute… » à l'écran. */
+function micRun(it,onHeard,absentMsg){
+  if(!SRc){it.mic={st:'err',msg:absentMsg};render();return}
+  stopSpeak();
+  try{if(SRrun)SRrun.abort()}catch(e){}
+  let r;try{r=new SRc()}catch(e){it.mic={st:'err',msg:absentMsg};render();return}
+  SRrun=r;r.lang='en-GB';r.interimResults=false;r.maxAlternatives=4;r.continuous=false;
+  let fini=false;
+  const stop=msg=>{if(fini)return;fini=true;clearTimeout(wd);if(SRrun===r)SRrun=null;try{r.abort()}catch(e){}if(msg){it.mic={st:'err',msg};render()}};
+  const wd=setTimeout(()=>stop("Le micro n'a pas répondu. Réessaie, ou réponds par écrit."),12000);
   it.mic={st:'on'};render();
-  r.onresult=e=>{got=true;const alts=[...e.results[0]].map(x=>x.transcript);let best=alts[0]||'',sc=0,fe='';alts.forEach(a=>{let v,f='';if(check){const r=check(a);v=r.ok?1:0;f=r.fe||''}else v=sayScore(target,a);if(v>sc||(!best&&a)){sc=v;best=a;fe=f}});if(check&&!sc){const r=check(best);fe=r.fe||('Essaie : « '+esc(it.speak.q.acc[0])+' »')}
-    it.mic={st:'done',heard:best,ok:sc>=.75,fe};track('mic',{ok:sc>=.75});render()};
-  r.onerror=e=>{got=true;it.mic={st:'err',msg:e.error==='not-allowed'||e.error==='service-not-allowed'?"Le micro n'est pas autorisé. Tu peux l'activer dans les réglages du téléphone, ou juste répéter à voix haute.":e.error==='no-speech'?"Je n'ai rien entendu. Appuie et parle tout de suite.":"Micro indisponible ici. Répète simplement à voix haute"};render()};
-  r.onend=()=>{if(!got){it.mic={st:'err',msg:"Je n'ai rien entendu. Appuie et parle tout de suite."};render()}};
-  try{r.start()}catch(e){it.mic={st:'err',msg:"Micro indisponible ici. Répète simplement à voix haute"};render()}
+  r.onresult=e=>{
+    if(fini)return;fini=true;clearTimeout(wd);if(SRrun===r)SRrun=null;
+    try{const R=e.results[e.resultIndex]||e.results[0],alts=[];
+      for(let i=0;i<R.length;i++){const t=((R[i]&&R[i].transcript)||'').trim();if(t)alts.push(t)}
+      onHeard(alts)}
+    catch(err){it.mic={st:'err',msg:"Je n'ai pas réussi à lire ta réponse. Réessaie, ou écris-la."};render()}};
+  r.onerror=e=>{if(e.error==='aborted')return stop('');stop(SRMSG[e.error]||"Le micro n'a pas marché cette fois. Réessaie, ou réponds par écrit.")};
+  r.onend=()=>stop("Je n'ai rien entendu. Appuie, puis parle tout de suite.");
+  try{r.start()}catch(e){stop("Le micro écoute déjà. Attends une seconde et réessaie.")}
 }
-/* entretien oral : on écoute la réponse, on garde la transcription qui est juste (s'il y en a une), puis on corrige comme une réponse écrite */
+function micListen(it,target,check){
+  micRun(it,alts=>{
+    let best=alts[0]||'',sc=0,fe='';
+    alts.forEach(a=>{let v,f='';if(check){const j=check(a);v=j.ok?1:0;f=j.fe||''}else v=sayScore(target,a);if(v>sc||(!best&&a)){sc=v;best=a;fe=f}});
+    if(check&&!sc){const j=check(best);fe=j.fe||('Essaie : « '+esc(it.speak.q.acc[0])+' »')}
+    it.mic={st:'done',heard:best,ok:sc>=.75,fe};track('mic',{ok:sc>=.75});render();
+  },"Micro indisponible sur ce téléphone. Répète simplement à voix haute.");
+}
+/* entretien oral : on garde la transcription qui est juste (s'il y en a une), puis on corrige comme une réponse écrite */
 function micAnswer(it){
-  if(!SRc)return;stopSpeak();let r;try{r=new SRc()}catch(e){it.mic={st:'err',msg:"Micro indisponible sur ce téléphone : écris ta réponse."};render();return}
-  r.lang='en-GB';r.interimResults=false;r.maxAlternatives=4;let got=false;it.mic={st:'on'};render();
-  r.onresult=e=>{got=true;const alts=[...e.results[0]].map(x=>x.transcript).filter(Boolean);const best=alts.find(a=>judge(it.q,a).ok)||alts[0]||'';
-    it.mic={st:'done',heard:best};it.val=best;track('mic',{k:'oral'});render();if(best)submit(false)};
-  r.onerror=e=>{got=true;it.mic={st:'err',msg:e.error==='not-allowed'||e.error==='service-not-allowed'?"Le micro n'est pas autorisé : tu peux l'activer dans les réglages, ou écrire ta réponse.":"Je n'ai rien entendu. Appuie et parle tout de suite, ou écris ta réponse."};render()};
-  r.onend=()=>{if(!got){it.mic={st:'err',msg:"Je n'ai rien entendu. Appuie et parle tout de suite, ou écris ta réponse."};render()}};
-  try{r.start()}catch(e){it.mic={st:'err',msg:"Micro indisponible ici : écris ta réponse."};render()}
+  micRun(it,alts=>{
+    const best=alts.find(a=>judge(it.q,a).ok)||alts[0]||'';
+    it.mic={st:'done',heard:best};it.val=best;track('mic',{k:'oral'});render();if(best)submit(false);
+  },"Micro indisponible sur ce téléphone : écris ta réponse.");
 }
 /* un dialogue entier : chaque réplique avec la voix de son personnage, l'une après l'autre */
 function speakSeq(lines){
@@ -2692,7 +2731,7 @@ function buildEtape(sid,k){
   const T=t=>all.filter(q=>t.includes(q.type));
   if(k==='disc'){
     const cards=TEACH[sid]?TEACH[sid].map(c=>c.q?{q:c.q}:c):sheetCards(s);
-    const fq=SRc&&TEACH[sid]&&TEACH[sid].map(c=>c.q).filter(q=>q&&q.type==='free').pop();if(fq)cards.push({speak:{q:fq}});
+    const fq=TEACH[sid]&&TEACH[sid].map(c=>c.q).filter(q=>q&&q.type==='free').pop();if(fq)cards.push({speak:{q:fq}});
     const extra=TEACH[sid]?[]:pickFresh(5,T(REC));
     return cards.concat(extra.map(q=>({q})));
   }
@@ -2703,7 +2742,7 @@ function buildEtape(sid,k){
   if(out.length<6)take(pickFresh(8-out.length,all.filter(q=>k!=='write'||!multi(q)),used));
   const res=shuffle(out).map(q=>({q}));
   /* fin de station : on parle (au micro, si le téléphone le permet) */
-  if(k==='defi'){const fq=SRc&&TEACH[sid]&&TEACH[sid].map(c=>c.q).filter(q=>q&&q.type==='free').pop();if(fq)res.push({speak:{q:fq,end:1}})}
+  if(k==='defi'){const fq=TEACH[sid]&&TEACH[sid].map(c=>c.q).filter(q=>q&&q.type==='free').pop();if(fq)res.push({speak:{q:fq,end:1}})}
   return res;
 }
 function startSession(mode,o){
@@ -3078,7 +3117,7 @@ function viewDepot(){
   const pr=cur(),sc=pr.scope,eN=errPool().length;
   return `${bubble('k','happy','The depot',"Ici, tu t'entraînes librement, en plus de ton trajet du jour : jeux, révisions au hasard, examen blanc.")}
   <button class="mkcard" data-act="go" data-to="mock"><div><b>Test blanc</b><small>${pr.mockRun?'Test en cours · partie '+(pr.mockRun.p+1)+'/4':'Lecture, audition, langue, rédaction · noté sur 20'+(pr.mocks&&pr.mocks.length?' · dernier : '+String(pr.mocks[0].tot).replace('.',',')+'/20':'')}</small></div><span class="go">›</span></button>
-  <button class="mkcard" data-act="play" data-m="oral" style="background:#2D8C9E;margin-top:4px"><div><b>Entretien oral</b><small>My home, my town : 10 questions à voix haute, réponds au micro</small></div><span class="go">›</span></button>
+  <button class="mkcard" data-act="play" data-m="oral" style="background:#2D8C9E;margin-top:4px"><div><b>Entretien oral</b><small>My home, my town : 10 questions à voix haute, réponds au micro${SRc?'':' (ou par écrit)'}</small></div><span class="go">›</span></button>
   <h2 class="h2">Défis</h2>${pr.lg?wchCard():lgCard()}
   <h2 class="h2">Entraînement libre</h2>
   <div class="seg" role="group" aria-label="Contenu">${[['mix','Mélange'],['2','Niveau 2'],['1','Niveau 1']].map(([k,l])=>`<button class="${sc===k?'on':''}" data-act="scope" data-k="${k}">${l}</button>`).join('')}</div>
@@ -3209,7 +3248,7 @@ function viewSettings(){
   <p class="lbl">Récupérer ma progression</p><input id="imp" class="inp" autocomplete="off" autocapitalize="characters" placeholder="Ex : K7P-4QX">
   <button class="btn ghost full" data-act="import">Récupérer</button>${S.msg?`<div class="warn">${esc(S.msg)}</div>`:''}
   <h2 class="h2">Autre</h2>
-  <small>Version de l'appli : 01/12/2026 00:39 · de184353</small>
+  <small>Version de l'appli : 02/12/2026 13:03 · 722a2076</small>
   <small>Icônes des objets : <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (licence CC BY-SA 4.0). Voix : Deepgram Aura via Cloudflare.</small>
   <button class="btn ghost full" data-act="switch">Changer de profil</button><button class="btn dng full" data-act="askdel">Supprimer ce profil</button>
   ${storageOK?'':'<div class="warn">Sauvegarde indisponible dans ce navigateur : ouvre le lien dans Safari ou Chrome.</div>'}
@@ -3243,7 +3282,7 @@ function learnView(P,it){
     <div class="len">${esc(L.en)}</div><div class="lfr">${esc(L.fr)}</div>
     <div class="spk"><button class="btn" data-act="sayl">${IC.spk} Écouter</button><button class="btn" data-act="sayls">Plus lent</button></div>
     ${L.note?`<div class="lnote">${L.note}</div>`:''}
-    <div class="lrep">${IC.say} <b>À toi :</b> répète la phrase <b>à voix haute</b>, deux fois.${SRc?`<button class="btn mic${it.mic&&it.mic.st==='on'?' on':''}" data-act="mic">${it.mic&&it.mic.st==='on'?IC.mic+' Je t\'écoute…':IC.mic+' Dis-la au micro'}</button>${micFb(it)}`:''}</div></div>`;
+    <div class="lrep">${IC.say} <b>À toi :</b> répète la phrase <b>à voix haute</b>, deux fois.${SRc?`<button class="btn mic${it.mic&&it.mic.st==='on'?' on':''}" data-act="mic">${it.mic&&it.mic.st==='on'?IC.mic+' Je t\'écoute…':IC.mic+' Dis-la au micro'}</button>${micFb(it)}`:micWhy()}</div></div>`;
   }
   h+=`<div class="foot"><button class="btn red full" data-act="learnNext">${P.i+1>=n?'Terminer':'Continuer'}</button></div>`;
   if(P.quit)h+=`<div class="ov"><div class="card"><b>Quitter la leçon ?</b><p class="mut">Tu pourras la reprendre depuis la station.</p><button class="btn red full" data-act="quit">Quitter</button><button class="btn ghost full" data-act="noquit">Continuer</button></div></div>`;
@@ -3271,6 +3310,7 @@ function viewPlay(){
   if(q.type==='mcq'){
     h+=`<div>${it.opts.map((o,i)=>{let c='opt';if(fb){if(o.ok)c+=' good';else if(it.sel===i)c+=' wrong'}else if(it.sel===i)c+=' sel';return `<button class="${c}" data-act="pick" data-i="${i}" ${fb?'disabled':''}>${esc(o.t)}</button>`}).join('')}</div>`;
   }else if(q.type==='gap'||q.type==='dict'||q.type==='free'){
+    if(it.oral&&!fb&&!SRc)h+=`<div class="lrep" style="margin:8px 0">${IC.say} <b>Réponds à voix haute</b>, puis écris ta réponse.${micWhy()}</div>`;
     if(it.oral&&SRc&&!fb)h+=`<div class="lrep" style="margin:8px 0">${IC.say} <b>Réponds à voix haute :</b> appuie, puis parle.<button class="btn mic${it.mic&&it.mic.st==='on'?' on':''}" data-act="micans">${it.mic&&it.mic.st==='on'?IC.mic+' Je t\'écoute…':IC.mic+' Je réponds au micro'}</button>${it.mic&&it.mic.st==='err'?`<div class="micfb ko">${it.mic.msg}</div>`:''}</div><small class="mut" style="display:block;margin:0 0 4px">Ou écris ta réponse :</small>`;
     h+=`<input class="inp" data-input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ta réponse…" value="${esc(it.val||'')}" ${fb?'disabled':''}>`;
   }else if(q.type==='ord'){
@@ -3925,7 +3965,7 @@ app.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('[data-
 if(DB.current&&DB.profiles[DB.current]){S.screen='home'}else{S.screen='profiles'}
 track('open');setTimeout(flush,4000);
 render();
-window.__app={MOCK,mkErrors,mkWrite,mkGrade,mkNew,mkLang,mkJudge,mkQ,TEACH,S,Q,SK,DB:()=>DB,A,startSession,submit,norm,skillInfo,qState,buildDay,dayPlan,bestVoice,unlocked,focusSkill,SQ:()=>SQ,flush,speak,stopSpeak,freeCheck,looseEq,diagnose,judge,ansText,instrOf,pick,speakSeq,voiceOf,render,prep}; // utile pour les tests
+window.__app={sayScore,MOCK,mkErrors,mkWrite,mkGrade,mkNew,mkLang,mkJudge,mkQ,TEACH,S,Q,SK,DB:()=>DB,A,startSession,submit,norm,skillInfo,qState,buildDay,dayPlan,bestVoice,unlocked,focusSkill,SQ:()=>SQ,flush,speak,stopSpeak,freeCheck,looseEq,diagnose,judge,ansText,instrOf,pick,speakSeq,voiceOf,render,prep}; // utile pour les tests
 })();
 </script>
 <script>

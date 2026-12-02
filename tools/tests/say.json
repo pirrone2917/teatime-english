@@ -1,0 +1,18 @@
+{
+  "_doc": "Banque du micro (exercices « répète à voix haute »). Chaque ligne : la phrase de la carte, ce que l'élève a prononcé, et ce que l'appli DOIT décider. Beaucoup de cartes proposent DEUX formes séparées par un tiret — : l'élève n'en dit qu'une, et cela doit suffire. Seuil de l'appli : 0,75.",
+  "cases": [
+    {"target":"What do you do? — I'm a nurse.","heard":"I'm a nurse","ok":true},
+    {"target":"What do you do? — I'm a nurse.","heard":"what do you do","ok":true},
+    {"target":"ten past three — twenty to four","heard":"ten past three","ok":true},
+    {"target":"ten past three — twenty to four","heard":"twenty to four","ok":true},
+    {"target":"Are you tired? — Yes, I am. / No, I'm not.","heard":"are you tired","ok":true},
+    {"target":"Are you tired? — Yes, I am. / No, I'm not.","heard":"yes I am","ok":true},
+    {"target":"He watches TV. — She goes to school.","heard":"he watches TV","ok":true},
+    {"target":"I am Tom. — I'm Tom.","heard":"I am Tom","ok":true},
+    {"target":"Who is she? — She's my teacher.","heard":"she's my teacher","ok":true},
+    {"target":"Hello!","heard":"hello","ok":true},
+    {"target":"Hi! I'm Anna.","heard":"hi I'm Anna","ok":true},
+    {"target":"Hi! I'm Anna.","heard":"bonjour je m'appelle Anna","ok":false},
+    {"target":"ten past three — twenty to four","heard":"zzz qqq","ok":false}
+  ]
+}
