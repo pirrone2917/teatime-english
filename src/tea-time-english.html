@@ -3921,8 +3921,13 @@ const A={
     fetch(API+'/sv',{method:'POST',headers:{'Content-Type':'text/plain'},body:data}).then(r=>r.json()).then(j=>{if(j&&j.code){S.code6=j.code;render()}else long()}).catch(long);
   },
   import:()=>{
+    /* un code peut venir de n'importe qui : on retire toute balise et on remet les nombres en nombres */
+    const net=(v,n)=>{n=n||0;if(n>8)return null;if(typeof v==='string')return v.replace(/[<>]/g,'').replace(/"/g,'”').slice(0,5000);
+      if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;if(Array.isArray(v))return v.slice(0,5000).map(x=>net(x,n+1));
+      if(typeof v==='object'){const o={};Object.keys(v).forEach(k=>{if(k!=='__proto__'&&k.length<=120&&!/[<>"]/.test(k))o[k]=net(v[k],n+1)});return o}return null};
     const el=$('#imp'),v=((el&&el.value)||'').trim();
-    const use=p=>{if(!p||typeof p.name!=='string'||typeof p.q!=='object')throw 0;
+    const use=p=>{if(!p||typeof p.name!=='string'||!p.q||typeof p.q!=='object')throw 0;
+      p=net(p);['xp','streak','bestExam'].forEach(k=>{p[k]=Number(p[k])||0});['hist','days'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=[]});['read','stamps'].forEach(k=>{if(!p[k]||typeof p[k]!=='object')p[k]={}});
       const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
       p.id=id;p.created=Date.now();DB.profiles[id]=p;DB.current=id;persist();S.msg='';S.code6='';S.screen='home';render();toast('Progression récupérée ✔')};
     if(/^[a-z0-9]{3}[- ]?[a-z0-9]{3}$/i.test(v)){

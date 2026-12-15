@@ -5,6 +5,7 @@ import { voixRoute, ttsRoute, warm } from './tts.js';
 import { leagueRoute, leagueAdmin, leagueDelete } from './league.js';
 import { icsRoute } from './ics.js';
 import { transferRoute } from './transfer.js';
+import { empreinte, permis, sature, frein, menage } from './garde.js';
 const ORIGINS = ['https://pirrone2917.github.io', 'http://localhost:8781'];
 const TZ = 'Europe/Brussels';
 let ready = false;
@@ -36,10 +37,13 @@ const int = (v) => (Number.isFinite(+v) ? Math.round(+v) : null);
 
 async function collect(req, env) {
   let body;
-  try { body = JSON.parse(await req.text()); } catch { return new Response('bad json', { status: 400, headers: cors(req) }); }
+  if (!frein(req, 'e', 240)) return new Response('trop', { status: 429, headers: cors(req) });
+  try { const t = await req.text(); if (t.length > 400000) throw 0; body = JSON.parse(t); } catch { return new Response('bad json', { status: 400, headers: cors(req) }); }
   const dev = clip(body && body.d, 24);
   const evs = Array.isArray(body && body.ev) ? body.ev.slice(0, 300) : [];
   if (!dev || !/^[a-z0-9]+$/i.test(dev) || !evs.length) return new Response('ok', { headers: cors(req) });
+  // Plafond du jour : un robot ne peut pas épuiser la base gratuite et bloquer la classe.
+  if (!(await permis(env, 'e', 20000, 864e5, evs.length))) return new Response('ok', { headers: cors(req) });
   const now = Date.now();
   const stmt = env.DB.prepare('INSERT INTO ev(ts,day,hr,dev,pm,type,k,q,qt,ok,a,b,txt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
   const rows = evs.map((e) => {
@@ -158,7 +162,12 @@ const loginPage = (msg) => `<!doctype html><meta charset="utf-8"><meta name="vie
 <h2 style="margin:0 0 6px">Tableau de bord</h2><p style="color:#6B6F7A;margin:0 0 14px">${msg}</p>
 <input name="key" type="password" placeholder="Mot de passe" style="width:100%;padding:12px;font-size:16px;border:1.5px solid #E2D8C6;border-radius:10px" autofocus>
 <button style="margin-top:12px;width:100%;padding:12px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:#1C2E5E;color:#fff">Entrer</button></form>`;
-const html = (b, h = {}) => new Response(b, { headers: Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }, h) });
+const html = (b, st = 200) => new Response(b, { status: st, headers: {
+  'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+  'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin',
+  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+} });
+const QUART = 15 * 6e4;
 async function sha(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 
 export default {
@@ -169,6 +178,7 @@ export default {
     if (url.pathname === '/e' && req.method === 'POST') return collect(req, env);
     if (url.pathname.startsWith('/voix')) return voixRoute(url, env);
     if (url.pathname === '/tts' || url.pathname === '/tts/etat') return ttsRoute(url, env);
+    if (url.pathname === '/lg' && !frein(req, 'lg', 240)) return new Response('{"err":"trop"}', { status: 429, headers: cors(req) });
     if (url.pathname === '/lg') return leagueRoute(req, url, env, cors);
     if (url.pathname === '/ics') return icsRoute(url);
     if (url.pathname === '/sv') return transferRoute(req, url, env, cors);
@@ -179,8 +189,12 @@ export default {
         const f = await req.formData();
         const ck0 = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)tt=([a-f0-9]+)/);
         if (f.get('lgdel') && ck0 && ck0[1] === good) { await leagueDelete(env, f.get('lgdel')); return new Response(null, { status: 303, headers: { Location: '/dash' + (url.search || '') + '#ligue' } }); }
-        if ((f.get('key') || '') === env.DASH_KEY) return new Response(null, { status: 303, headers: { Location: '/dash' + (url.search || ''), 'Set-Cookie': `tt=${good}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax` } });
-        return html(loginPage('Mot de passe incorrect.'));
+        // Essais limités : 10 erreurs par quart d'heure et par connexion, 100 pour tout le monde.
+        const qui = 'dash|' + (await empreinte(req, env));
+        if ((await sature(env, qui, 10, QUART)) || (await sature(env, 'dash', 100, QUART))) return html(loginPage("Trop d'essais. Réessaie dans un quart d'heure."), 429);
+        if ((await sha('tt:' + (f.get('key') || ''))) === good) return new Response(null, { status: 303, headers: { Location: '/dash' + (url.search || ''), 'Set-Cookie': `tt=${good}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax` } });
+        await permis(env, qui, 10, QUART); await permis(env, 'dash', 100, QUART);
+        return html(loginPage('Mot de passe incorrect.'), 401);
       }
       const ck = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)tt=([a-f0-9]+)/);
       if (!ck || ck[1] !== good) return html(loginPage('Entre le mot de passe pour voir les statistiques.'));
@@ -193,5 +207,6 @@ export default {
   },
   async scheduled(ev, env, ctx) {
     ctx.waitUntil(warm(env));
+    ctx.waitUntil(menage(env));
   },
 };
